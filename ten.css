@@ -1,0 +1,27 @@
+.moreActions{display:flex;gap:8px;margin:9px 0 4px}.moreActions button{flex:1;padding:9px 4px}.moreActions [aria-pressed=true]{background:#e0f5ee;color:var(--green);border-color:var(--green)}
+#live{display:inline-flex;border:1px solid #d6e0df;padding:8px 11px;white-space:nowrap}
+body.expanded{overflow:hidden}
+body.expanded main section{display:block;position:fixed;inset:0;z-index:20;overflow:auto;padding:0 4% 60px;background-color:#e6efef}
+body.expanded .tools{position:sticky;top:0;z-index:5;background:#e6efef;padding:8px 0;height:62px}
+body.expanded .pageNav{top:63px}
+body.expanded #live{font-size:14px}
+body.expanded aside,body.expanded header{display:none}
+.edgeGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+#dlg:has(.manage){width:min(550px,96vw);max-height:88dvh}
+.sorter.manage{display:block;cursor:grab;padding:12px 0}
+.sorter.manage .row{gap:8px}
+.sorter.manage input[type=text]{flex:1;min-width:0;margin:0;padding:9px;font-size:14px;background:white}
+.sorter.manage input::placeholder{color:#34505a}
+.sorter.manage .flags{margin:9px 0 0 24px;gap:16px}
+.sorter.manage .flags label{flex:none;font-size:13px}
+.flags small{color:#72817b}
+.stickyDone{position:sticky;bottom:0}
+.addAttempt{width:100%;margin-bottom:22px}
+.fix{border-top:1px solid var(--line);margin-top:10px;padding-top:12px;overflow-wrap:anywhere}
+.fix small{color:#617273}.fix del{background:#ffe9e6;color:#a13823}.fix ins{background:#def6ea;color:#07543a;text-decoration:none}
+.fix button{margin-top:7px;padding:8px 11px}
+article .mast .contacts.pairs>.contactItem:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:1120px){#live{font-size:0;gap:0;padding:9px}}
+@media(max-width:740px){body.expanded #live{font-size:0}.tools .row{width:auto}.tools{gap:8px}.tools select{max-width:133px}.sorter.manage .flags{margin-left:0;gap:10px}}
+@media(max-width:390px){.tools .group button{padding:3px}.tools select{max-width:107px;padding-left:6px}.tools .row{gap:4px}}
+@media print{body.expanded main section{position:static}body.expanded{overflow:visible}}

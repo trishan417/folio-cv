@@ -1,0 +1,22 @@
+.formatBar{grid-column:1/-1;display:flex;gap:5px;margin-top:-10px}
+.formatBar button{padding:5px 10px;border-radius:6px;font-size:14px}
+.formatBar button:nth-child(2){font-style:italic}.formatBar button:nth-child(3){text-decoration:underline}
+article b.inlineText{font-size:inherit}
+article address a{color:inherit;text-decoration:none;overflow-wrap:anywhere}
+article address a:hover{text-decoration:underline}
+article .sigSample,#signTools .sigSample{display:block;width:174px;height:62px;max-width:100%;object-fit:contain;object-position:left center;margin:4px 0 12px}
+#extraDesign input[type=color]{padding:1px;width:52px;height:32px;cursor:pointer;margin:0}
+#extraDesign input[type=checkbox]{width:auto;margin:0}
+#extraDesign label.row{justify-content:flex-start}
+#extraDesign output{font-variant-numeric:tabular-nums}
+article.harbor .columns{grid-template-columns:minmax(0,1fr) var(--rail,205px)}
+article.canvas .columns{grid-template-columns:var(--rail,195px) minmax(0,1fr)}
+article .rail,article .story{min-width:0}
+#map select{width:100%;margin:5px 0 10px}
+#map .tune{max-height:265px;overflow:auto}
+#dlg{max-height:90dvh;overflow-y:auto}
+#matches small,.audit small{display:block;font-size:13px;line-height:1.5;color:#4a6262}
+.audit .check{overflow-wrap:anywhere}
+#matches mark{background:#e5f4ed;color:#075949}
+#matches .example{border-left:3px solid #accfc4;padding-left:12px;overflow-wrap:anywhere}
+@media print{article address a{color:inherit;text-decoration:none}}

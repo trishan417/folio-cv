@@ -1,0 +1,21 @@
+#layoutSource,#rack{position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none;width:794px;contain:layout}
+#wrap{overflow:clip;box-shadow:none}
+#sheets{width:794px;transform-origin:top left}
+#sheets article.a4{position:relative;height:1123px;min-height:1123px;scroll-margin-top:118px}
+#sheets article.a4+article.a4{margin-top:28px}
+article .rail:empty{visibility:hidden}
+article .continuation{font-size:14px;letter-spacing:1px}
+.folioNumber{position:absolute;bottom:12px;right:0;width:100%;font:14px/18px Arial;text-align:center;color:#536367;letter-spacing:.3px}
+.pageNav{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 14px;padding:4px 10px;background:white;border:1px solid #d7e1de;border-radius:24px;width:max-content;box-shadow:0 2px 5px #13272308;position:sticky;top:8px;z-index:3}
+.pageNav button{font-size:13px;padding:6px 9px;border:0;border-radius:14px;color:var(--green)}
+#pageCount{font-size:14px;min-width:80px;text-align:center;font-variant-numeric:tabular-nums}
+@media screen{#wrap{overflow:visible}#sheets article.a4{box-shadow:0 3px 14px #16303019;outline:1px solid #172f3510}#wrap{overflow:clip;overflow-clip-margin:16px}section{overflow-anchor:none}}
+@media print{
+ @page{size:A4 portrait;margin:0}
+ #layoutSource,#rack,.pageNav{display:none!important}
+ #sheets{width:794px;transform:none!important}
+ #wrap #sheets article.a4{display:block!important;position:relative;width:794px!important;min-height:0!important;height:1121px!important;margin:0!important;padding:var(--pagepad,63px 66px)!important;zoom:1!important;break-inside:avoid;break-after:page}
+ #wrap #sheets article.a4:last-child{break-after:auto}
+ #wrap #sheets{zoom:.996}
+ #wrap #sheets .a4 .folioNumber{bottom:10px}
+}

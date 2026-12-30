@@ -1,0 +1,82 @@
+/* Separate the photo, identity and contacts, including in the page measurer. */
+article .mast.withPhoto{
+ display:grid;grid-template-columns:minmax(0,1fr) var(--portrait-size);
+ grid-template-areas:"identity photo" "details photo";
+ align-items:center;column-gap:24px;row-gap:12px
+}
+article .withPhoto.photo-left{
+ grid-template-columns:var(--portrait-size) minmax(0,1fr);
+ grid-template-areas:"photo identity" "photo details"
+}
+article .photo-right.fullContact{grid-template-areas:"identity photo" "details details"}
+article .photo-left.fullContact{grid-template-areas:"photo identity" "details details"}
+article .mast.withPhoto.photo-top{
+ grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "identity" "details";
+ text-align:center
+}
+article .mast.withPhoto .portrait{
+ grid-area:photo;float:none;margin:0;align-self:center;justify-self:center;
+ width:var(--portrait-size);height:var(--portrait-size);object-fit:cover;max-width:100%
+}
+.withPhoto .identity{grid-area:identity;min-width:0;align-self:end;overflow-wrap:anywhere}
+.withPhoto.fullContact .identity{align-self:center}
+.withPhoto .identity h2,.withPhoto .identity h3{max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
+.withPhoto .identity h3{margin-bottom:0}
+.withPhoto .identity :empty,.withPhoto address:empty{display:none}
+.withPhoto .longName h2{font-size:38px;line-height:1.1;letter-spacing:-.8px}
+.withPhoto .longestName h2{font-size:32px;line-height:1.13}
+.compact .withPhoto .longName h2{font-size:32px}
+article .withPhoto address{grid-area:details;align-self:start;min-width:0;max-width:100%}
+article .withPhoto address span{display:flex;align-items:baseline;min-width:0;max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+article .withPhoto address svg{align-self:flex-start;flex:none;margin-top:2px}
+article .photo-top address{justify-content:center}
+article .photo-left .identity,article .photo-right .identity,article .photo-left h2,article .photo-left h3,article .photo-right h2,article .photo-right h3{text-align:left}
+article .photo-left address,article .photo-right address{justify-content:flex-start;text-align:left}
+.positionOptions{margin:16px 0 2px;font-size:14px}
+.sideChoices,.cropTools{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 14px}
+.sideChoices button,.cropTools button{flex:1;padding:9px 4px;margin:0;font-size:14px}
+.sideChoices [aria-pressed=true]{background:#e5f5ee;color:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.positionOptions small{display:block;margin-top:7px;color:#526762;line-height:1.4;font-size:13px}
+.positionOptions label{line-height:1.4;gap:8px}
+.positionOptions input{flex:none}
+#crop{cursor:grab;touch-action:none;width:min(246px,58vw,30vh);outline:1px solid #c6d8d3}
+#crop:active{cursor:grabbing}
+#dlg:has(#crop){max-height:94dvh;overflow-y:auto}
+@media(max-width:460px){.photoOptions{gap:6px}.photoOptions button{padding:7px}.cropTools button{font-size:13px}}
+
+/* Keep the dividing rule below the entire header, including a side portrait. */
+:is(.editorial,.modern,.classic,.executive,.harbor) .mast.withPhoto{
+ padding-bottom:16px;border-bottom:2px solid var(--ink)
+}
+:is(.journal,.ledger) .mast.withPhoto{padding-bottom:15px;border-bottom:3px double var(--ink)}
+article .mast.withPhoto address{border-bottom:0;padding-bottom:0}
+article .mast.withPhoto{row-gap:10px;column-gap:22px}
+article .mast h2:empty,article .mast h3:empty,article .mast address:empty{display:none}
+article .mast h2:has(+ h3:empty){margin-bottom:0}
+article .mast:not(.withPhoto) h2:has(+ h3:empty){margin-bottom:10px}
+article .mast:not(.withPhoto) h3{margin-bottom:12px}
+article .mast.withPhoto:not(.fullContact):not(.photo-top) .identity:has(+ address:empty){grid-row:1/3;align-self:center}
+article .mast .contacts{
+ display:flex;flex-wrap:wrap;align-items:start;column-gap:18px;row-gap:6px;
+ font:15px/1.33 Arial,sans-serif;min-width:0;width:100%
+}
+article .mast .contacts>.contactItem{
+ display:flex;align-items:flex-start;min-width:0;max-width:100%;gap:6px;line-height:1.33
+}
+article .mast .contacts .contactText{
+ display:block;min-width:0;overflow-wrap:anywhere;line-height:inherit;text-align:left
+}
+article .mast .contacts svg{flex:0 0 16px;width:16px;height:16px;margin:2px 0 0}
+article .mast .contacts.naturalWidths{flex-wrap:nowrap;justify-content:start}
+article .mast .contacts.naturalWidths>.contactItem{flex:none;width:max-content;max-width:none;white-space:nowrap}
+article .mast .contacts.pairs{
+ display:grid;grid-template-columns:minmax(0,var(--first-contact,1.3fr)) minmax(0,var(--second-contact,1fr));justify-content:start
+}
+article .mast .contacts.stacked{display:grid;grid-template-columns:minmax(0,max-content)}
+article .mast .contacts .ownLine{flex-basis:100%}
+article:is(.classic,.vista,.muse,.crest) .mast:not(.withPhoto) .contacts,
+article .mast.photo-top .contacts{justify-content:center}
+article:is(.classic,.vista,.muse,.crest) .mast:not(.withPhoto) .ownLine,
+article .mast.photo-top .ownLine{justify-content:center}
+article .mast:not(.withPhoto) .contacts:not(:empty){padding-bottom:0}
+article:is(.editorial,.modern,.classic,.executive,.harbor,.journal,.ledger) .mast:not(.withPhoto) .contacts:not(:empty){padding-bottom:15px}

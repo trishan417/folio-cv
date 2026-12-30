@@ -1,0 +1,138 @@
+const examStart=/^(?![AO]L\s+[A-Za-z])(?:G\.?\s*C\.?\s*E\.?\s*)?\(?((?:O|A)\s*\/?\s*L|Ordinary Level|Advanced Level)\)?(?:\s|$|[:–-])/i
+const fieldKeys=['summary','jobs','edu','projects','skills','certs','languages','customText','exams','refs',...professional.map(([k])=>k)]
+const cleanPrompt=value=>value.replace(/\b(?:exam(?:ination)?\s*)?index\s*(?:number|no\.?|#)?\s*[:.\-–#]?\s*[A-Z]{0,4}\d[\d/-]*(?:[ ]+\d+)*[A-Z]?\b/gi,'[index omitted]')
+function parseRefs(rows){
+ const out=[]
+ for(const line of rows){
+ const email=line.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0]||''
+ const phone=line.replace(email,'').match(/(?:\+?\d|\(\d)[\d ().-]{5,}\d/)?.[0]||''
+ const rest=line.replace(email,'').replace(phone,'').replace(/\b(?:telephone|e-?mail|phone|tel|mobile)\s*:/gi,'').split(/[·|]/).map(s=>s.trim()).filter(Boolean)
+ const prev=out.at(-1)
+ if(prev&&(!rest.length||(!prev[1]&&!prev[2]&&!prev[3]&&rest.length===1))){
+ if(rest.length)prev[1]=rest[0]
+ if(email)prev[2]=email
+ if(phone)prev[3]=phone
+ }else out.push([rest.shift()||'',rest.join(' · '),email,phone])
+ }
+ return out
+}
+function splitExams(parts,v){
+ const exams=examStart
+ let group=null
+ const start=(line,m)=>{
+ const level=m[1][0].toLowerCase()+'l'
+ const row=group={level,fields:{},count:0}
+ let rest=line.slice(m[0].length).trim()
+ const year=rest.match(/\b(?:19|20)\d{2}\b/)
+ if(year){row.fields[level+'Year']=year[0];rest=rest.replace(year[0],'').trim()}
+ if(rest)read(rest)
+ }
+ function read(str){
+ const {fields:f,level:k}=group
+ let line=str.replace(/^[-·|:–\s]+|[-·|:–\s]+$/g,'')
+ if(!line)return
+ let m=line.match(/^(?:exam\s*)?index\s*(?:number|no\.?|#)?\s*[:.#-]?\s*(.+)/i)
+ if(m){f[k+'Index']=m[1].trim();return}
+ for(const [key,label] of examLabels)if(line.toLowerCase().startsWith(label.toLowerCase()+':')){f[key]=line.slice(label.length+1).trim();return}
+ if(/^stream\s*:/i.test(line)){f.alStream=line.split(':').slice(1).join(':').trim();return}
+ if(/^(?:overall )?results?\s*:/i.test(line)){f.olResults=line.split(':').slice(1).join(':').trim();return}
+ if(k==='ol'&&/^(?:[ABCSF]\s*\d|\d\s*[ABCSF])/i.test(line)){f.olResults=line;return}
+ if(k==='al'&&(m=line.match(/^(.+?)\s*(?:[–—:|-]|\s)\s*([ABCSF]|pending|absent)$/i))&&group.count<3){
+ const n=++group.count;f['subject'+n]=m[1].trim();f['grade'+n]=m[2];return
+ }
+ const yr=line.match(/(?:^|\s|\|)((?:19|20)\d\d)$/)
+ if(yr){f[k+'Year']=yr[1];line=line.slice(0,yr.index).replace(/[ |·–-]+$/,'')}
+ if(line)f[k+'School']=[f[k+'School'],line].filter(Boolean).join(' · ')
+ }
+ const used=new Set()
+ function finish(){
+ if(!group)return
+ const {level,fields}=group
+ if(used.has(level))(v[level+'Extra']??=[]).push(fields)
+ else Object.assign(v,fields)
+ used.add(level);group=null
+ }
+ for(const key of ['edu','exams']){
+ const other=[]
+ for(const line of parts[key]||[]){
+ const m=line.match(exams)
+ if(m){finish();start(line,m)}
+ else if(group&&/^(?:bachelor|master|higher diploma|diploma|BSc|MSc|BA |MA |NVQ |PhD)/i.test(line)){finish();other.push(line)}
+ else if(group)read(line)
+ else other.push(line)
+ }
+ finish();parts[key]=other
+ }
+}
+let headingChoices=new Map()
+function headingMap(raw,headers){
+ const known=new Map()
+ for(const obj of [d,...copies().map(x=>x.cv)]){
+ for(let [i,title] of Object.entries(obj.headings||{}))if(title?.trim())known.set(title.trim().toLowerCase(),fieldKeys[i]||'customText')
+ for(const x of obj.more||[])if(x.title)known.set(x.title.toLowerCase(),'customText')
+ if(obj.customTitle)known.set(obj.customTitle.trim().toLowerCase(),'customText')
+ }
+ const categories=new Map(),rawLines=raw.split(/\r?\n/)
+ for(let [i,s] of rawLines.entries()){
+ s=s.trim().replace(/:$/,'').replace(/\s*\(continued\)$/i,'')
+ if(!s||examStart.test(s)||s.length>78||/^page \d+ of \d+$/i.test(s))continue
+ const h=s.toLowerCase()
+ let k=known.get(h)||Object.keys(headers).find(k=>headers[k].test(h))
+ if(!k&&/^(work history|professional journey|career highlights|employment record|career history|career experience)$/i.test(s))k='jobs'
+ if(!k&&/^(who i am|professional overview|about|personal summary)$/i.test(s))k='summary'
+ if(!k&&/^(academics|academic history|education & qualifications)$/i.test(s))k='edu'
+ if(!k&&/^(toolkit|technologies|core strengths|technical toolkit|competencies)$/i.test(s))k='skills'
+ if(!k&&i>1&&!/^(?:index|results?|stream)\b/i.test(s)&&!rawLines[i-1].trim()&&/^[A-Z][A-Za-z &/()-]{2,49}$/.test(s)&&rawLines[i+1]?.trim())k='customText'
+ if(k||headingChoices.has(h))categories.set(h,{title:s,key:headingChoices.get(h)??k})
+ }
+ return categories
+}
+function mapUI(raw){
+ const list=Array.from(detectedHeadings.entries())
+ return '<details><summary>Check heading assignments ('+list.length+')</summary><div class=tune>'+list.map(([h,{title,key}],i)=>`<label>${esc(title)}<select onchange="assignHeading(${i},this.value)">${['',...fieldKeys].map((k,n)=>'<option value="'+k+'" '+(key===k?'selected':'')+'>'+esc(n?sectionNames[n-1]:'Treat as body text')+'</option>').join('')}</select></label>`).join('')+'<p>For an unrecognised heading, enter its exact text below.</p><input id=manualHead placeholder="Heading in the document"><button onclick="addMapping()">Add heading</button></div></details>'
+}
+let detectedHeadings=new Map()
+function assignHeading(i,key){
+ headingChoices.set([...detectedHeadings.keys()][i],key);mapping();$('#map details').open=true
+}
+function addMapping(){
+ const s=$('#manualHead').value.trim().replace(/:$/,'').toLowerCase()
+ if(s){headingChoices.set(s,'customText');mapping();$('#map details').open=true}
+}
+function backupPackage(){return {format:'FolioCV',version:12,draft:d,versions:copies()}}
+function mergeCopies(old,backup){
+ const merged=old.slice()
+ for(const item of backup){
+ let title=item.title,n=1
+ if(old.some(x=>x.title===title&&JSON.stringify(x.cv)===JSON.stringify(item.cv)))continue
+ while(merged.some(x=>x.title===title))title=item.title+' ('+(++n)+')'
+ merged.push({...item,title})
+ }
+ return merged
+}
+async function loadBackup(input){
+ const f=input.files[0],btn=$('#restoreBtn'),status=$('#backupStatus')
+ btn.disabled=true;btn.onclick=null;if(!f)return
+ try{
+ if(f.size>16000000)throw Error()
+ const data=JSON.parse(await f.text()),next=cleanBackup(data)
+ const saved=(data.versions||[]).map(x=>{
+ if(typeof x.title!=='string'||typeof x.date!=='string'||!x.title.trim())throw Error()
+ return {title:x.title,date:x.date,cv:cleanBackup({format:'FolioCV',version:12,draft:x.cv})}
+ })
+ if(input.files[0]!==f)return
+ status.textContent=(next.name||'Untitled')+' · '+next.theme+' · '+saved.length+' saved versions. Restore replaces the current draft. Existing named versions are kept. Conflicting names get a suffix.'
+ btn.disabled=false;btn.onclick=()=>{
+ const oldDraft=localStorage.getItem('folioV1')
+ try{
+ const merged=mergeCopies(copies(),saved)
+ localStorage.setItem('folioV1',JSON.stringify(next))
+ if(saved.length)localStorage.setItem('folioCopies',JSON.stringify(merged))
+ }catch{
+ if(oldDraft!==null)localStorage.setItem('folioV1',oldDraft);else localStorage.removeItem('folioV1')
+ status.textContent='Storage is full or unavailable. Restore cancelled.';return
+ }
+ d=next;job=d.job||'';modal.close();panel(0);render()
+ }
+ }catch{status.textContent='Choose a valid Folio backup below 16 MB. Nothing has changed.'}
+}
