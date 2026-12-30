@@ -8,6 +8,7 @@ function paginate(){
  function newSheet(){
   const sheet=paper.cloneNode(false)
   if(!sheets.length)sheet.append(paper.querySelector('.mast').cloneNode(true))
+  else addHeader19(sheet)
   if(sourceCols){
    const cols=sourceCols.cloneNode(false)
    for(const col of sourceCols.children)cols.append(col.cloneNode(false))

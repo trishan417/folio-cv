@@ -89,7 +89,7 @@ function cleanBackup(data){
  Object.assign(clean,select(v,['name','role','email','phone','location','link','linkedin','github','summary','skills','projects','certs','languages','customText','customTitle','letter','employer','why','target','job','summaryDraft',...examKeys,...professional.map(x=>x[0])]))
  for(const k of ['name','role','email','phone','location','summary','skills'])text(clean[k])
  if(!themes.includes(v.theme)||!/^#[a-f0-9]{6}$/i.test(text(v.ink)))throw Error()
- clean.theme=v.theme;clean.ink=v.ink
+ if(headerOptions19.includes(v.repeatHeader))clean.repeatHeader=v.repeatHeader;clean.theme=v.theme;clean.ink=v.ink
  const choices={refStyle:refModes,previous:themes,font:fonts,shape:['round','soft','square'],photoPosition:['auto','top','left','right']}
  for(const [k,options] of Object.entries(choices))if(options.includes(v[k]))clean[k]=v[k]
  if(v.photo){
@@ -143,6 +143,7 @@ function corrections(s){
  add(/[ \t]+([,.;!?])/g,m=>m[1],'Punctuation spacing')
  add(/([,;])(?=[A-Za-z])/g,m=>m[1]+' ','Missing space')
  add(/\b([2-9]|[1-9]\d+) years experience\b/gi,m=>m[1]+' years of experience','Possessive form')
+ grammar19(add)
  if(lexicon)add(/\b[a-z]{5,24}\b/g,m=>spellings[m[0]]?m[0]:suggestWord(m[0]),'Possible spelling')
  return out
 }

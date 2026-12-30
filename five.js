@@ -75,6 +75,7 @@ function writing(){
  <label>Job description<textarea oninput="job=this.value;render()" placeholder="Paste the job posting to tailor your draft">${esc(job)}</textarea></label>
  ${mode===1?achievementUI(current):''}
  ${writerTools()}
+ ${writingTools19()}
  <p id=msg role=status>Uses on-device AI when available. Otherwise, a local writing template uses your CV and job description.</p>
  <details><summary>Use ChatGPT instead ${icon(5)}</summary><div class=tune>Review the prompt before sharing, then paste the response below.<p><button onclick="copyPrompt(this)">Copy prompt</button> <a href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a></p><textarea hidden readonly id=promptText></textarea></div></details>
  <label>Review your draft<textarea id=result rows="${mode===2?13:6}" oninput="keepDraft(this.value);updateDraftStats()">${esc(mode===0?d.summaryDraft??value:value)}</textarea></label>

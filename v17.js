@@ -134,7 +134,7 @@ stack.addEventListener('click',e=>{
 })
 const pdfPresets={Standard:[1.6,.89],'High quality':[2,.96],Compressed:[1.15,.76]}
 function exportControls(){
- return '<div class=export17><label>PDF quality<select id=quality17 onchange="estimate17()">'+options17(Object.keys(pdfPresets),'Standard')+'</select></label><small id=estimate17></small><details><summary>Privacy · hide from this export</summary><div>'+['Exam index numbers','References','Signature','Photo','Contact details and links','Full name'].map((x,i)=>'<label><input type=checkbox data-hide="'+i+'" onchange="estimate17()"> '+x+'</label>').join('')+'</div><small>Only structured fields are hidden. Review free text for personal details. Your draft is unchanged.</small></details><button id=test17 onclick="export17(\'check\')">Check PDF text for ATS</button></div>'
+ return '<div class=export17><label>File name<input id=filename19 maxlength=120 placeholder="My CV" oninput="document.querySelector(&quot;#saveStatus&quot;).replaceChildren()"></label><label>PDF quality<select id=quality17 onchange="estimate17()">'+options17(Object.keys(pdfPresets),'Standard')+'</select></label><small id=estimate17></small><details><summary>Privacy · hide from this export</summary><div>'+['Exam index numbers','References','Signature','Photo','Contact details and links','Full name'].map((x,i)=>'<label><input type=checkbox data-hide="'+i+'" onchange="estimate17()"> '+x+'</label>').join('')+'</div><small>Only structured fields are hidden. Review free text for personal details. Your draft is unchanged.</small></details><button id=test17 onclick="export17(\'check\')">Check PDF text for ATS</button></div>'
 }
 function exportCopy(){
  const original=d,hide=i=>modal.querySelector('[data-hide="'+i+'"]')?.checked
@@ -151,6 +151,10 @@ function exportCopy(){
  }finally{d=original;drawOptimized();size()}
 }
 function estimate17(){
+ const hidden=modal.querySelector('[data-hide="5"]').checked,filename=$('#filename19')
+ if(hidden&&!filename.dataset.hiddenName){filename.value='';filename.dataset.hiddenName='yes'}
+ if(!hidden){filename.placeholder=(d.name||'My')+' CV';delete filename.dataset.hiddenName}else filename.placeholder='My CV'
+
  const n=modal.querySelector('[data-hide]:checked')?exportCopy().sheets.length:totalSheets
  const [scale,q]=pdfPresets[$('#quality17').value]
  $('#estimate17').textContent='Rough estimate · '+Math.round(n*scale*scale*(q>.92?80:56))+' KB. Photos and text density affect size.'
@@ -192,7 +196,7 @@ async function export17(ext){
  }
  if(!box.isConnected||!modal.open)return
  const format=pdf?'pdf':ext
- const name=safeName((copy.name||'My')+' CV').slice(0,125)+'.'+format
+ const name=(safeName($('#filename19').value.replace(/\.(pdf|txt|docx)$/i,'')).replace(/^[. ]+|[. ]+$/g,'')||safeName((copy.name||'My')+' CV')).slice(0,125)+'.'+format
  const link=showFile(new File([file],name,{type:file.type}),box)
  if(check){box.insertAdjacentHTML('afterbegin',report);box.scrollIntoView({block:'nearest'})}
  else if(window===window.top)link.click()

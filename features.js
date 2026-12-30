@@ -71,7 +71,7 @@ function paint(el,v,t){
 function design(){
  $('#form').innerHTML='<div class=row><b>CV templates</b><label class="row push"><input type=checkbox '+(d.compact?'checked':'')+' onchange="d.compact=this.checked;render()">Compact spacing</label></div><p>Choose ATS for application portals. It uses plain text, standard headings and a single column.</p><div class=gallery></div>'
  const grid=$('.gallery')
- grid.insertAdjacentHTML('beforebegin',compareTools()+designTools())
+ grid.insertAdjacentHTML('beforebegin',headerTools19()+compareTools()+designTools())
  for(const t of themes){
  const button=document.createElement('button');button.className='tile'+(d.theme===t?' on':'');button.onclick=()=>choose(t)
  button.innerHTML='<div class=mini aria-hidden=true><article></article></div>'+(t==='ATS'?'ATS friendly':t)+(t===d.theme?icon(11):'')
@@ -105,11 +105,12 @@ function review(){
  [d.skills.trim(),'Skills included','List skills relevant to the role.'],
  [/\d/.test(jobs.map(x=>x.notes).join(' ')+(d.projects||'')),'Numbers found in achievements or projects','Include measurable results when you have evidence.'],
  [d.email!=='amaya@example.com'&&!plain().includes('Forma Studio')&&!plain().includes('Westbridge College'),'No known sample contacts or employers found','Replace the sample CV details before applying.']]
- $('#form').innerHTML='<h2>Application review</h2><p>These checks run in your browser. They cannot predict a hiring decision or confirm how a particular system reads your file.</p><div class=row>'+(d.theme==='ATS'?'':'<button class=primary onclick="choose(\'ATS\')">Use ATS layout</button>')+'<button onclick="showText()">View plain text</button></div><div class=checks>'+checks.filter((_,i)=>![3,4,5,6].includes(i)||!d.hiddenSections?.includes(({3:1,4:2,5:4,6:1})[i])).map(([ok,a,b])=>'<div class="check '+(ok?'ok':'warn')+'">'+(ok?icon(11):'<b>•</b>')+'<span>'+esc(ok?a:b)+'</span></div>').join('')+'</div><label>Job description<textarea placeholder="Paste the job posting here…" oninput="job=this.value;render();matchTerms()">'+esc(job)+'</textarea></label><p>Check selected English skill phrases and aliases against visible CV examples, then compare up to 40 literal terms. Only add skills you actually have. These rules can miss context.</p><div id=matches></div>'
- $('#form').insertAdjacentHTML('afterbegin',completion()+layoutReport()+qualityReport()+proofUI())
+ $('#form').innerHTML='<h2>Application review</h2><p>These checks run in your browser. They cannot predict a hiring decision or confirm how a particular system reads your file.</p><div class=row>'+(d.theme==='ATS'?'':'<button class=primary onclick="choose(\'ATS\')">Use ATS layout</button>')+'<button onclick="showText()">View plain text</button></div><div class=checks>'+checks.filter((_,i)=>![3,4,5,6].includes(i)||!d.hiddenSections?.includes(({3:1,4:2,5:4,6:1})[i])).map(([ok,a,b])=>'<div class="check '+(ok?'ok':'warn')+'">'+(ok?icon(11):'<b>•</b>')+'<span>'+esc(ok?a:b)+'</span></div>').join('')+'</div><p>Check selected English skill phrases and aliases against visible CV examples, then compare up to 40 literal terms. Only add skills you actually have. These rules can miss context.</p><div id=matches></div>'
+ $('#form').insertAdjacentHTML('afterbegin',matchUI19()+completion()+layoutReport()+qualityReport()+proofUI())
  matchTerms()
 }
 function matchTerms(){
+ refreshMatch19()
  const words=s=>s.toLowerCase().match(/(?:\.net|[a-z0-9][a-z0-9+#]*(?:[.-][a-z0-9]+)*)/g)||[]
  const skip=new Set('the and with to or for of from years year will a at be your you our their is this in are have as that work an can on we by who has his her across good job role must should skills skill experience strong ability working team including other responsibilities requirements required preferred knowledge looking all also such us within ensuring ensure using ideal candidate company position please apply relevant minimum excellent related need able more about into business new day hire degree'.split(' '))
  let cv=new Set(words([d.role,...reviewSections().map(([,a])=>a.map(o=>Object.values(o).join(' ')).join(' '))].join(' '))),counts=new Map()
@@ -160,4 +161,4 @@ function docx(rows,numbered=false){
  return new Uint8Array([...start,...end,...l(0x06054b50),...l(0),...u(count),...u(count),...l(end.length),...l(start.length),...u(0)])
 }
 function word(){downloadFile(new Blob([docx(paragraphs(),true)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),'docx')}
-panel(0);render()
+panel(0);render();home19()

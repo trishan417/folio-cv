@@ -11,18 +11,18 @@ function database18(){
  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)
  })
 }
-async function record18(change,revision){
+async function record18(change,revision,id='owner'){
  const db=await database18()
  return new Promise((resolve,reject)=>{
  const tx=db.transaction('profiles',change?'readwrite':'readonly')
- const store=tx.objectStore('profiles'),q=store.get('owner')
+ const store=tx.objectStore('profiles'),q=store.get(id)
  tx.oncomplete=()=>resolve(q.result)
  tx.onabort=()=>reject(Error('Storage changed or unavailable'))
  q.onsuccess=()=>{
  if(!change)return
- if(change==='erase'){store.delete('owner');return}
+ 
  if((q.result?.revision??null)!==revision){tx.abort();return}
- store.put(change,'owner')
+ if(change==='erase')store.delete(id);else store.put(change,id)
  }
  })
 }
@@ -34,7 +34,7 @@ function bundle18(){return JSON.stringify({draft:d,versions:named18,history:snap
 async function seal18(profile,json){
  const iv=random18(12),revision=crypto.randomUUID()
  const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv},profile.key,encoder18.encode(json))
- await record18({iv,bytes,salt:profile.salt,revision},profile.revision)
+ await record18({iv,bytes,salt:profile.salt,revision},profile.revision,profile.id)
  profile.revision=revision
 }
 function status18(text,failed=false){
@@ -77,13 +77,13 @@ function legacy18(){
 function privacyMenu(){
  const guest=!vault18
  openBox('Privacy & sessions','<div class=private18><div class=intro18><b>'+(guest?'Guest mode · temporary':'Private profile · unlocked')+'</b><p>'+(guest?'Your CV, versions and recovery stay in this tab. Closing, refreshing or 15 minutes of inactivity clears them. Download a copy before leaving.':'Your CV, versions and recovery are encrypted on this browser. Lock before someone else uses this device. The editor locks after 15 minutes of inactivity.')+'</p></div>'+
- (guest?'<button class=primary onclick="pin18(false)">Continue previous CV</button><label class=choice18><input type=checkbox onchange="if(this.checked)pin18(true)"> Remember my CV on this browser</label><small>One protected profile per browser. Keep Guest mode on shared computers.</small>':'')+
+ (guest?'<button class=primary onclick="pin18(false)">Continue previous CV</button><label class=choice18><input type=checkbox onchange="if(this.checked)pin18(true)"> Remember my CV on this browser</label><small>Use a separate profile ID for each person. Keep Guest mode on shared computers.</small>':'')+
  '<button onclick="end18()">'+(guest?'End guest session':'Lock and return to Guest mode')+'</button>'+
  (legacy18()?'<div class=legacy18>Older Folio data on this browser is unencrypted. It stays hidden at startup. On a shared computer, remove it after saving your own backup.'+(guest?'<button onclick="older18()">Recover my older draft</button>':'')+'<button onclick="oldMenu18()">Clear older unencrypted data</button></div>':'')+
- '<button class="plain danger" onclick="eraseMenu18()">Clear all personal data</button><small>Folio does not upload drafts. Downloads, browser autofill, clipboard contents and copies you share are separate.</small></div>')
+ (guest?'':'<button class="plain danger" onclick="eraseMenu18()">Delete this profile</button>')+'<small>Folio does not upload drafts. Downloads, browser autofill, clipboard contents and copies you share are separate.</small></div>')
 }
 function pin18(create){
- openBox(create?'Remember my CV':'Continue previous CV','<form id=pinForm18 class=private18 autocomplete=off><p>'+(create?'Choose a PIN of at least 8 digits or a longer passphrase. Use a unique passphrase for better protection. There is no PIN reset. This saves your draft, versions and recovery on this browser.':'Enter the PIN or passphrase for this browser. Opening the saved CV replaces this temporary session.')+'</p><label>PIN or passphrase<input type=password required maxlength=128 autocomplete=off id=secret18></label>'+
+ openBox(create?'Remember my CV':'Continue previous CV','<form id=pinForm18 class=private18 autocomplete=off><p>'+(create?'Choose a PIN of at least 8 digits or a longer passphrase. Use a unique passphrase for better protection. There is no PIN reset. This saves your draft, versions and recovery on this browser.':'Enter your profile ID and PIN or passphrase. Opening the saved CV replaces this temporary session.')+'</p><label>Profile ID<input id=alias19 maxlength=64 autocomplete=off placeholder="Choose a private nickname" '+(create?'required':'')+'></label><small>'+(create?'Remember this ID. Profiles stay on this browser.':'For a Version 18 profile, leave the ID empty.')+'</small><label>PIN or passphrase<input type=password required maxlength=128 autocomplete=off id=secret18></label>'+
  (create?'<label>Confirm PIN or passphrase<input type=password required autocomplete=off maxlength=128 id=repeat18></label>':'')+
  '<p id=error18 role=status></p><button class=primary>'+(create?'Encrypt and save':'Unlock CV')+'</button><button type=button onclick="privacyMenu()">Back</button></form>')
  const form=$('#pinForm18')
@@ -96,12 +96,15 @@ function pin18(create){
  if(!crypto.subtle){msg.textContent='Encrypted storage needs a secure browser connection.';return}
  pending18=true;submit.disabled=true;msg.textContent='Checking protected storage…'
  try{
- const row=await record18()
- if(create&&row){msg.textContent='A protected profile already exists. Use Continue previous CV or stay in Guest mode.';return}
- if(!create&&!row){msg.textContent='No protected CV on this browser. Choose Remember my CV to save one.';return}
+ const alias=$('#alias19').value.trim().normalize('NFKC').toLowerCase()
+ if(create&&!alias){msg.textContent='Choose a profile ID.';return}
+ const id=alias?'profile-'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder18.encode(alias))),v=>v.toString(16).padStart(2,'0')).join(''):'owner'
+ const row=await record18(null,null,id)
+ if(create&&row){msg.textContent='This ID is taken. Choose another or continue your saved CV.';return}
+ if(!create&&!row){msg.textContent='Check your profile ID and browser. Leave the ID blank for Version 18.';return}
  const salt=row?.salt||random18(16),key=await derive18(pin,salt)
  if(!modal.open||!form.isConnected||ending18)return
- const profile={salt,key,revision:row?.revision??null}
+ const profile={id,salt,key,revision:row?.revision??null}
  if(create){
  const json=bundle18()
  await seal18(profile,json)
@@ -110,18 +113,18 @@ function pin18(create){
  }else{
  let decoded
  try{decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:row.iv},key,row.bytes)}
- catch{msg.textContent='Unable to unlock. Check your PIN or passphrase.';form.reset();return}
+ catch{msg.textContent='Unable to unlock. Check your PIN or passphrase.';$('#secret18').value='';return}
  if(!modal.open||!form.isConnected||ending18)return
  const data=JSON.parse(new TextDecoder().decode(decoded))
  if((JSON.stringify(d)!==JSON.stringify({...fresh18(),job:''})||named18.length)&&!confirm('Replace your guest draft, versions and history? Download a backup first if needed.'))return
  replace18(data.draft,data.versions,data.history)
  lastWrite18=bundle18()
  }
- vault18=profile;modal.close();form.remove();status18('Saved');if(create&&legacy18())oldMenu18()
+ vault18=profile;enter19();modal.close();form.remove();status18('Saved');if(create&&legacy18())oldMenu18()
  }catch{msg.textContent='Could not access protected storage. Keep a backup and try again.'}
  finally{pending18=false;submit.disabled=false}
  }
- $('#secret18').focus()
+ $('#alias19').focus()
 }
 function replace18(draft,versions,history){
  d=draft;job=d.job||'';named18=versions;snapshots18=history
@@ -137,7 +140,7 @@ function older18(){
  const same=(a,b)=>a?.trim()&&a.trim().toLowerCase()===b.trim().toLowerCase()
  if(!same(cv.name,$('#oldName18').value)||!same(cv.email,$('#oldEmail18').value))throw Error()
  if(!confirm('Open this previous draft? This replaces this guest session. The old unencrypted copy remains until cleared.'))return
- replace18(cv,[],[]);modal.close()
+ replace18(cv,[],[]);enter19();modal.close()
  }catch{$('#error18').textContent='No matching older draft with both fields was found.'}
  }
 }
@@ -158,7 +161,7 @@ function oldMenu18(){
  }
 }
 function eraseMenu18(){
- openBox('Clear all personal data','<div class=private18><p>This permanently removes the current session, encrypted profile, old drafts, photos, named versions and recovery history in this browser. It may erase another person’s saved profile. Only proceed if you own this data or have permission.</p><p>Close any other Folio tabs first. Downloaded files are not deleted.</p><label>Type DELETE to confirm<input id=erase18 autocomplete=off></label><button class="danger" id=delete18 disabled>Delete all Folio data</button><button onclick="privacyMenu()">Cancel</button><small role=status id=eraseStatus18></small></div>')
+ openBox('Delete this profile','<div class=private18><p>This permanently removes the unlocked profile, including its drafts, photos, named versions and recovery history. Other profiles and older unencrypted data are kept.</p><p>Close any other Folio tabs first. Downloaded files are not deleted.</p><label>Type DELETE to confirm<input id=erase18 autocomplete=off></label><button class="danger" id=delete18 disabled>Delete this profile</button><button onclick="privacyMenu()">Cancel</button><small role=status id=eraseStatus18></small></div>')
  $('#erase18').oninput=e=>$('#delete18').disabled=e.target.value!=='DELETE'
  $('#delete18').onclick=async()=>{
  if($('#erase18').value!=='DELETE')return
@@ -166,11 +169,11 @@ function eraseMenu18(){
  $('#delete18').disabled=true;ending18=true;clearTimeout(delay18)
  try{
  if(writing18)await writing18
- await record18('erase')
- vault18=null;channel18?.postMessage('erase')
- await clearOld18(status)
+ if(!vault18)throw Error()
+ await record18('erase',vault18.revision,vault18.id)
+ channel18?.postMessage(vault18.id==='owner'?'erase':vault18.id);vault18=null
  resetTab18()
- }catch{ending18=false;status.textContent='Could not confirm complete removal. Clear this site’s data in browser settings.'}
+ }catch{ending18=false;status.textContent='Could not confirm complete removal. Reopen your profile and try again.'}
  }
 }
 function conceal18(){document.documentElement.classList.add('concealed18')}
@@ -187,12 +190,12 @@ async function end18(automatic=false){
  }
  resetTab18()
 }
-channel18?.addEventListener('message',e=>{if(e.data==='erase'&&!ending18)resetTab18()})
+channel18?.addEventListener('message',e=>{if(vault18&&e.data===(vault18.id==='owner'?'erase':vault18.id)&&!ending18)resetTab18()})
 const limit18=15*60*1000
 function checkIdle18(){
- if(ending18||(!vault18&&!named18.length&&!modal.open&&snapshots18.length<=1&&JSON.stringify(d)===JSON.stringify({...fresh18(),job:''}))){idle18=Date.now();return}
+ if(ending18||document.body.classList.contains('welcome19')&&!modal.open){idle18=Date.now();return}
  const left=limit18-(Date.now()-idle18)
- if(left<=0){end18(true);return}
+ clock19(left);if(left<=0){end18(true);return}
  const notice=$('#idle18')
  if(left<=60000&&!notice){
  const b=document.createElement('button');b.id='idle18';b.textContent=(vault18?'Locking':'Guest session ending')+' in under a minute · Keep editing'
@@ -205,7 +208,7 @@ function activity18(){
  idle18=Date.now();$('#idle18')?.remove()
 }
 for(const event of ['pointerdown','keydown','input','wheel','touchstart'])document.addEventListener(event,activity18,{capture:true,passive:true})
-setInterval(checkIdle18,5000)
+setInterval(checkIdle18,1000)
 document.addEventListener('visibilitychange',()=>{if(document.hidden){conceal18();flush18()}else{checkIdle18();if(!ending18)document.documentElement.classList.remove('concealed18')}})
 window.addEventListener('pagehide',()=>{conceal18();flush18()})
 window.addEventListener('pageshow',e=>{if(e.persisted)resetTab18()})
@@ -214,4 +217,4 @@ const blockAutofill18=root=>{
  for(const el of root.querySelectorAll('input:not([autocomplete]),textarea:not([autocomplete])'))el.autocomplete='off'
 }
 new MutationObserver(records=>{for(const r of records)for(const el of r.addedNodes)if(el.nodeType===1&&!el.closest('article,#rack,#sheets,#layoutSource')){if(el.matches('input,textarea'))el.autocomplete='off';blockAutofill18(el)}}).observe(document.body,{childList:true,subtree:true})
-document.addEventListener('close',e=>{if(e.target===modal&&!modal.open)modal.querySelectorAll('input[type=password],#oldName18,#oldEmail18').forEach(x=>x.value='')},true)
+document.addEventListener('close',e=>{if(e.target===modal&&!modal.open)modal.querySelectorAll('input[type=password],#alias19,#oldName18,#oldEmail18').forEach(x=>x.value='')},true)
