@@ -37,6 +37,7 @@ function splitExams(parts,v){
  const {fields:f,level:k}=group
  let line=str.replace(/^[-·|:–\s]+|[-·|:–\s]+$/g,'')
  if(!line)return
+ if(/^results pending$/i.test(line)){f[k+"Pending"]=true;return}
  const inline=line.match(/(?:^|\s+|\|)Index\s*(?:No\.?|Number|#)\s*[:#]?\s*(.+)$/i)
  if(inline){
  f[k+'Index']=inline[1].trim()

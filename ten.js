@@ -60,7 +60,7 @@ function drawOptimized(){
  paint(paper,trial,trial.theme);paginate()
  if(totalSheets<base){best=trial;break}
  }
- if(best===d){paint(paper,d,d.theme);paginate()}
+ if(best===d){paint(paper,d,d.theme);paginate();if(balancePages()){spacingMessage='Auto spacing · Balanced the last two pages.';return}}
  }
  spacingMessage=best===d?'Auto spacing · Original spacing fits best.':'Auto spacing · '+base+' pages reduced to '+totalSheets+(totalSheets===1?' page.':' pages.')
 }
@@ -90,13 +90,13 @@ function cleanBackup(data){
  for(const k of ['name','role','email','phone','location','summary','skills'])text(clean[k])
  if(!themes.includes(v.theme)||!/^#[a-f0-9]{6}$/i.test(text(v.ink)))throw Error()
  clean.theme=v.theme;clean.ink=v.ink
- const choices={previous:themes,font:fonts,shape:['round','soft','square'],photoPosition:['auto','top','left','right']}
+ const choices={refStyle:refModes,previous:themes,font:fonts,shape:['round','soft','square'],photoPosition:['auto','top','left','right']}
  for(const [k,options] of Object.entries(choices))if(options.includes(v[k]))clean[k]=v[k]
  if(v.photo){
  if(typeof v.photo!=='string'||v.photo.length>2000000||!/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/]+=*$/i.test(v.photo))throw Error()
  clean.photo=v.photo
  }
- for(const k of ['fit','compact','smart','showPhoto','contactBelow','olHidden','alHidden'])if(typeof v[k]==='boolean')clean[k]=v[k]
+ for(const k of ['fit','compact','smart','showPhoto','contactBelow','olHidden','alHidden','alPending','olPending'])if(typeof v[k]==='boolean')clean[k]=v[k]
  for(const [key,min,max] of [['margin',34,106],['photoSize',60,180],...metrics.map(([k,l,a,b])=>[k,a,b])]){
  if(v[key]!=null){if(!Number.isFinite(v[key])||v[key]<min||v[key]>max)throw Error();clean[key]=v[key]}
  }
@@ -109,9 +109,9 @@ function cleanBackup(data){
  for(const key of ['order','hiddenSections','breaks'])if(v[key]){
  clean[key]=list(v[key]).filter(n=>Number.isInteger(n)&&n>=0&&n<sectionCount(clean))
  }
- for(const key of ['jobs','edu'])clean[key]=list(v[key]).map(row=>select(row,['title','dates','place','notes','draft']))
+ for(const key of ['jobs','edu'])clean[key]=list(v[key]).map(row=>select(row,['title','dates','place','notes','draft','status','gpa','degreeClass']))
  for(const key of ['refs','exams'])clean[key]=list(v[key]||[]).map(row=>list(row).map(x=>x==null?'':text(x)))
- for(const level of ['al','ol'])clean[level+'Extra']=list(v[level+'Extra']||[]).map(o=>({...select(o,examKeys),[level+'Hidden']:o[level+'Hidden']===true}))
+ for(const level of ['al','ol'])clean[level+'Extra']=list(v[level+'Extra']||[]).map(o=>({...select(o,examKeys),[level+'Pending']:o[level+'Pending']===true,[level+'Hidden']:o[level+'Hidden']===true}))
  if(v.signature){
  if(typeof v.signature!=='string'||v.signature.length>1800000||!/^data:image\/png;base64,[a-z0-9+/]+=*$/i.test(v.signature))throw Error()
  clean.signature=v.signature

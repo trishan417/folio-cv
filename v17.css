@@ -1,0 +1,48 @@
+#form fieldset.results17{border:0;margin:0;padding:0;min-width:0;display:grid;gap:10px}
+.results17:disabled{display:none!important}
+.count17,.guide17 small,.export17 small{color:#49645f;line-height:1.45}
+#form .guide17{margin:12px 0;background:#f5faf8}
+.guide17 input,.guide17 select,.export17 select{width:100%;min-width:0}
+.guide17 .tune,.guide17 label,.export17,.export17 label{min-width:0}
+#example17:not(:empty){border-left:3px solid var(--green);padding:10px;line-height:1.45;overflow-wrap:anywhere}
+.restore17{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.export17{display:grid;gap:10px;margin:15px 0}
+.export17 details>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 14px}
+.export17 details label{display:flex;align-items:center;gap:7px;flex-direction:row}
+.export17 details small{display:block;padding:0 14px 12px}
+.export17 input[type=checkbox]{width:17px;height:17px;accent-color:var(--green)}
+.report17{background:#f1f7f5;padding:14px;margin:10px 0;border-radius:12px;overflow-wrap:anywhere}
+.report17 pre{max-height:240px;overflow:auto;white-space:pre-wrap}
+.compact17+.compact17{margin-top:6px}
+@media screen{
+ #sheets .part,#sheets .mast{cursor:pointer}
+ #sheets .part:hover,#sheets .mast:hover{outline:2px dashed #06896c80;outline-offset:4px}
+ aside .moreActions{display:flex;flex-wrap:wrap;gap:6px}
+ aside .moreActions button{flex:1 1 auto;padding:9px}
+}
+@media screen and (max-width:740px){
+ body:not(.expanded) header{position:sticky;top:0;z-index:60;background:white;padding:0 10px;gap:5px}
+ header strong{font-size:19px;gap:4px}header strong svg{width:24px;height:24px}
+ header #ats,header #mobile,header #pdf{font-size:13px;padding:10px 8px;min-height:42px}
+ header #pdf svg,#ats:before{display:none!important}
+ body:not(.expanded) aside nav{position:sticky;top:62px;z-index:30;background:white;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+ aside nav button{min-height:46px;font-size:13px;padding:5px 2px}
+ aside nav button svg{display:none}
+ #form input,#form textarea,#form select,dialog input,dialog select{font-size:16px}
+ #form :is(input,textarea,select,details){scroll-margin-top:122px}
+ #form .fields>label,#form .refEditor>label{grid-column:1/-1}
+ #form button,dialog button{min-height:42px}
+ .export17 details>div{grid-template-columns:1fr}
+ dialog{max-width:96vw;max-height:90dvh;padding:16px}
+ .show:not(.expanded) .tools{top:62px}
+ .show:not(.expanded) .pageNav{top:127px}
+ .writeBtns,aside .row{flex-wrap:wrap}
+ aside .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (max-width:380px){header strong svg{display:none}header #ats,header #mobile,header #pdf{padding:9px 5px;font-size:12px}}
+@media screen and (max-width:740px){
+ aside .actions #undo{grid-column:1;grid-row:2}
+ aside .actions #redo{grid-column:2;grid-row:2}
+ aside .moreActions{display:grid;grid-template-columns:1fr 1fr}
+ aside .moreActions button:last-child{grid-column:1/-1}
+}

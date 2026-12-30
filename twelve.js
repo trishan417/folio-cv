@@ -31,10 +31,10 @@ function touchMove(e){
  handle.onpointerup=()=>{if(dest)movePart(from,+dest.dataset.index-from)}
  handle.onpointercancel=()=>dest?.classList.remove('over')
 }
-const examLabels=[['olSubjects','Subjects'],['alEnglish','General English'],['alTest','Common General Test'],['alZ','Z-score'],['alRank','District rank']]
+const examLabels=[['olSubjects','Subjects'],['alEnglish','General English'],['alTest','Common General Test'],['alZ','Z-score'],['alRank','District rank'],['alDistrict','Exam district'],['alIsland','Island rank']]
 const extraExamKeys=examLabels.map(a=>a[0])
 function examInputs(level,input){
- return '<details class=study><summary>Optional '+(level==='ol'?'subject results':'exam details')+'</summary>'+examLabels.filter(([k])=>k.startsWith(level)).map(([k,label],i)=>input(k,label,level==='ol'?'Mathematics A, English B, Science A…':['B','72 / 100','1.2345','Colombo · 120'][i])).join('')+'</details>'
+ return '<details class=study><summary>Optional '+(level==='ol'?'subject results':'exam details')+'</summary>'+examLabels.filter(([k])=>k.startsWith(level)).map(([k,label],i)=>input(k,label,level==='ol'?'Mathematics A, English B, Science A…':['B','72 / 100','1.2345','120','Colombo','1000'][i])).join('')+'</details>'
 }
 const studyTypes=[['nvq','NVQ','Level, course, institution and year'],['university','University','Degree, university, GPA, class and year'],['professionalStudy','Professional qualification','AAT, CIMA or CA · stage and year']]
 function studyFields(){

@@ -5,10 +5,10 @@ function choose(t){
 }
 const lines=s=>(s||'').split('\n').map(x=>x.trim().replace(/^[-•]\s*/, '')).filter(Boolean)
 function sections(v){
- const items=k=>v[k].map(({draft,...o})=>o).filter(o=>Object.values(o).some(x=>x?.trim())).map(o=>({...o,bullets:lines(o.notes)}))
+ const items=k=>v[k].map(({draft,...o})=>o).filter(o=>Object.values(o).some(x=>x?.trim())).map(o=>({...o,bullets:[...lines(o.notes),...(k==='edu'?[o.status,o.gpa&&'GPA '+o.gpa,o.degreeClass].filter(Boolean):[])]}))
  const text=t=>(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(body=>({body}))
  const edu=['Education',[...items('edu'),...schoolEntries(v),...studyRows(v)]],exp=['Work Experience',items('jobs')]
- const all=[['Professional Summary',text(v.summary)],exp,edu,['Projects',text(v.projects)],['Skills',text(v.skills)],['Certifications',text(v.certs)],['Languages',text(v.languages)],[v.customTitle?.trim()||'Additional Information',text(v.customText)],['Examination Results',records(v.exams)],['References',refEntries(v.refs)],...professional.map(([key],i)=>[sectionNames[i+10],text(v[key])])]
+ const all=[['Professional Summary',text(v.summary)],exp,edu,['Projects',text(v.projects)],['Skills',text(v.skills)],['Certifications',text(v.certs)],['Languages',text(v.languages)],[v.customTitle?.trim()||'Additional Information',text(v.customText)],['Examination Results',records(v.exams)],['References',v.refStyle==='On request'?[{body:'References available upon request.'}]:refEntries(v.refs)],...professional.map(([key],i)=>[sectionNames[i+10],text(v[key])])]
  for(const x of v.more||[])all.push([x.title.trim()||'Custom section',text(x.body)])
  return ordering(v).filter(i=>!v.hiddenSections?.includes(i)).map(i=>[v.headings?.[i]?.trim()||all[i][0],all[i][1],i]).filter(x=>x[1].length)
 }
@@ -19,7 +19,10 @@ function refEntries(rows=[]){
  return {fields,body:fields.filter(Boolean).join(' · ')}
  }).filter(r=>r.body)
 }
-function refLayout(items,ats){
+function refLayout(items,ats,style){
+ if(style==='On request')return '<div>References available upon request.</div>'
+ if(!ats&&style==='Compact')return items.map(o=>'<div class=compact17><b>'+esc(o.fields[0])+'</b> '+esc(o.fields.slice(1).filter(Boolean).join(' · '))+'</div>').join('')
+ const single=ats||style==='Stacked'
  const rows=[]
  const contactLine=(text,i)=>{
  if(!text)return ''
@@ -29,8 +32,8 @@ function refLayout(items,ats){
  const card=({fields:[name,role,email,phone]})=>'<div class="refCard">'+
  (name?'<b>'+esc(name)+'</b>':'')+(role?'<div class="refRole">'+esc(role)+'</div>':'')+
  contactLine(email,0)+contactLine(phone,1)+'</div>'
- for(let i=0;i<items.length;i+=ats?1:2){
- const pair=items.slice(i,i+(ats?1:2))
+ for(let i=0;i<items.length;i+=single?1:2){
+ const pair=items.slice(i,i+(single?1:2))
  rows.push('<div class="refPair'+(pair.length===2?' two':'')+'">'+pair.map(card).join('')+'</div>')
  }
  return rows.join('')
@@ -52,7 +55,7 @@ function paint(el,v,t){
  const ats=t==='ATS'
  el.className=t.toLowerCase()+(v.compact?' compact':'');el.style.setProperty('--ink',v.ink)
  const info=contactLayout(v,ats)
- el.innerHTML='<div class=mast><h2>'+esc(v.name)+'</h2><h3>'+esc(v.role)+'</h3><address>'+info+'</address></div>'+sections(v).map(([name,items,sid])=>'<div class=part data-sid="'+sid+'"'+(v.breaks?.includes(sid)?' data-break="yes"':'')+'><h4>'+esc(name)+'</h4><div>'+(sid===9?refLayout(items,ats):items.map(o=>{
+ el.innerHTML='<div class=mast><h2>'+esc(v.name)+'</h2><h3>'+esc(v.role)+'</h3><address>'+info+'</address></div>'+sections(v).map(([name,items,sid])=>'<div class=part data-sid="'+sid+'"'+(v.breaks?.includes(sid)?' data-break="yes"':'')+'><h4>'+esc(name)+'</h4><div>'+(sid===9?refLayout(items,ats,v.refStyle):items.map(o=>{
  if(o.body)return sid===4&&!ats?o.body.split(',').filter(x=>x.trim()).map(x=>'<span class=chip>'+esc(x.trim())+'</span>').join(''):'<div>'+formatted(o.body)+'</div>'
  return (ats?'<div><b>'+esc(o.title)+'</b></div>':'<div class=row><b>'+esc(o.title)+'</b><small class=push>'+esc(o.dates)+'</small></div>')+placeLine(o,ats)+'<ul>'+bulletMarkup(o)+'</ul>'
  }).join(''))+'</div></div>').join('')

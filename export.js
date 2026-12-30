@@ -1,11 +1,12 @@
 function exportsMenu(){
- openBox('Export CV',(window!==window.top?'<p class=embeddedHint>Inside ChatGPT, choose a format and then use the file link or Copy file below.</p>':'')+exportNote()+'<div class=exportOptions><button class=primary data-file=pdf>PDF · '+esc(d.theme)+' · '+totalSheets+' A4 '+(totalSheets===1?'page':'pages')+'</button><button data-file=docx>Word (.docx) · ATS layout</button><button data-file=txt>Plain text (.txt)</button></div><div id=saveStatus role=status></div><div class=row><button id=printCV>Print / Save as PDF</button><button id=readCV>Review reading order</button></div><p>For browser printing, select A4, no margins and 100% scale. Turn off headers and footers.</p><button id=pasteFile>Save a copied file</button>')
+ openBox('Export CV',(window!==window.top?'<p class=embeddedHint>Inside ChatGPT, choose a format and then use the file link or Copy file below.</p>':'')+exportControls()+'<div class=exportOptions><button class=primary data-file=pdf>PDF · '+esc(d.theme)+' · '+totalSheets+' A4 '+(totalSheets===1?'page':'pages')+'</button><button data-file=docx>Word (.docx) · ATS layout</button><button data-file=txt>Plain text (.txt)</button></div><div id=saveStatus role=status></div><div class=row><button id=printCV>Print / Save as PDF</button><button id=readCV>Review reading order</button></div><p>For browser printing, select A4, no margins and 100% scale. Turn off headers and footers.</p><button id=pasteFile>Save a copied file</button>')
  for(const b of modal.querySelectorAll('[data-file]'))b.onclick=()=>saveExport(b.dataset.file)
  $('#pasteFile').onclick=receiveFile
- $('#readCV').onclick=showText
- $('#printCV').onclick=()=>{modal.close();window.print()}
+ $('#readCV').onclick=()=>openBox('Export reading order','<pre>'+esc(exportCopy().text)+'</pre>')
+ $('#printCV').onclick=()=>{printCopy()};estimate17()
 }
 async function saveExport(ext,letterSheets){
+ if(!letterSheets)return export17(ext)
  const box=$('#saveStatus'),buttons=[...modal.querySelectorAll('[data-file]')]
  buttons.forEach(b=>b.disabled=true)
  try{
@@ -21,7 +22,7 @@ async function saveExport(ext,letterSheets){
  console.error('Export failed',err)
  }finally{buttons.forEach(b=>b.disabled=false)}
 }
-async function visualPDF(sheets,progress){
+async function visualPDF(sheets,progress,[scale,quality]=[2,.96]){
  const {default:capture}=await import('./canvas.js')
  await document.fonts.ready
  const host=document.createElement('div')
@@ -35,8 +36,8 @@ async function visualPDF(sheets,progress){
  page.style.cssText+=';position:relative;height:1123px;min-height:1123px;width:794px;margin:0;box-shadow:none;transform:none;zoom:1'
  host.replaceChildren(page)
  await Promise.all([...page.querySelectorAll('img')].map(img=>img.decode()))
- const canvas=await capture(page,{scale:2,width:794,height:1123,backgroundColor:'#fff',logging:false,windowWidth:1240,windowHeight:1400,ignoreElements:el=>['MAIN','DIALOG','HEADER','SCRIPT'].includes(el.tagName)||['layoutSource','rack'].includes(el.id)})
- const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.96))
+ const canvas=await capture(page,{scale,width:794,height:1123,backgroundColor:'#fff',logging:false,windowWidth:1240,windowHeight:1400,ignoreElements:el=>['MAIN','DIALOG','HEADER','SCRIPT'].includes(el.tagName)||['layoutSource','rack'].includes(el.id)})
+ const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality))
  if(!jpeg)throw Error('Could not render page')
  pdf.addPage(page,new Uint8Array(await jpeg.arrayBuffer()),canvas.width,canvas.height)
  canvas.width=canvas.height=0

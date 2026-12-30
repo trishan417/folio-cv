@@ -14,8 +14,11 @@ function attemptUI(level){
  const input=(key,label,hint='',attrs='')=>`<label>${label}<input value="${esc(row[key])}" placeholder="${hint}" ${attrs} oninput="${path}.${key}=this.value;render()"></label>`
  return `<fieldset><legend>${examTitles[level]} · Attempt ${i+1}</legend>
  <div class=schoolPair>${input(level+'School','School name')}${input(level+'Year','Exam year','YYYY','maxlength=4 inputmode=numeric')}</div>
- ${level==='ol'?input('olResults','Overall results','e.g. A9 or A5 B3 C1'):input('alStream','Stream','e.g. Technology')+[1,2,3].map(n=>`<div class=schoolPair>${input('subject'+n,'Subject '+n)}${input('grade'+n,'Grade '+n,'Grade','list=alGrades')}</div>`).join('')}
- ${examInputs(level,input)}
+ <label class=row><input type=checkbox ${row[level+'Pending']?'checked':''} onchange="${path}.${level}Pending=this.checked;this.closest('fieldset').querySelector('.results17').disabled=this.checked;render()">Results pending</label>
+ ${level==='al'?input('alStream','Stream','e.g. Technology'):''}
+ <fieldset class=results17 ${row[level+'Pending']?'disabled':''}>
+ ${level==='ol'?input('olResults','Overall results','e.g. A9 or A5 B3 C1')+'<small class=count17 aria-live=polite>'+countOL(row.olResults)+'</small>':[1,2,3].map(n=>`<div class=schoolPair>${input('subject'+n,'Subject '+n)}${input('grade'+n,'Grade '+n,'Grade','list=alGrades')}</div>`).join('')}
+ ${examInputs(level,input)}</fieldset>
  ${input(level+'Index','Index number (optional)','Leave blank to omit','autocomplete=off')}
  <div class=row><label class=row><input type=checkbox ${row[level+'Hidden']?'':'checked'} onchange="${path}.${level}Hidden=!this.checked;render()">Include in CV</label>${i?`<button class="plain danger push" onclick="attemptChange('${level}',${i-1})">Remove</button>`:''}</div></fieldset>`
  }).join('')+`<button class=addAttempt onclick="attemptChange('${level}')">+ Add ${title} attempt</button>`
@@ -31,7 +34,7 @@ function schoolEntries(v){
  const read=k=>row[k]?.trim()||''
  const title=examTitles[level],place=read(level+'School'),dates=read(level+'Year'),index=read(level+'Index')
  const bullets=[],results=[]
- if(level==='al'){
+ if(row[level+'Pending']){if(level==='al'&&read('alStream'))bullets.push('Stream: '+read('alStream'));bullets.push('Results pending')}else if(level==='al'){
  if(read('alStream'))bullets.push('Stream: '+read('alStream'))
  for(const i of [1,2,3]){
  const subject=read('subject'+i),grade=read('grade'+i)
@@ -42,16 +45,17 @@ function schoolEntries(v){
  }
  }
  }else if(read('olResults'))bullets.push('Results: '+read('olResults'))
- for(const [key,label] of examLabels)if(key.startsWith(level)&&read(key))bullets.push(label+': '+read(key))
+ for(const [key,label] of examLabels)if(!row[level+'Pending']&&key.startsWith(level)&&read(key))bullets.push(label+': '+read(key))
  if(!place&&!dates&&!bullets.length)return null
- return {title,place,dates,bullets,examIndex:index,...(results.length?{results}:{})}
+ return {title,place,dates,bullets,pending:row[level+'Pending'],examIndex:index,...(results.length?{results}:{})}
  }).filter(Boolean).sort((a,b)=>b.dates.localeCompare(a.dates)))
 }
 function educationCheck(v){
  const rows=schoolEntries(v),missing=[]
  if(v.edu.some(o=>!o.title?.trim()||!o.place?.trim()||!o.dates?.trim()))missing.push('other qualification details')
- if(rows.some(o=>o.title===examTitles.ol&&(!o.place||!o.bullets.some(s=>/^(Results|Subjects):/.test(s)))))missing.push('O/L school and results')
- if(rows.some(o=>o.title===examTitles.al&&(!o.place||!o.bullets.some(s=>s.startsWith('Stream:'))||o.results?.filter(r=>r.grade&&!/^Subject [123]$/.test(r.name)).length!==3)))missing.push('A/L school, stream and three subject grades')
+ if(rows.some(o=>o.title===examTitles.ol&&(!o.place||!o.pending&&!o.bullets.some(s=>/^(Results|Subjects):/.test(s)))))missing.push('O/L school and results')
+ if(rows.some(o=>o.title===examTitles.al&&(!o.place||!o.bullets.some(s=>s.startsWith('Stream:'))||!o.pending&&o.results?.filter(r=>r.grade&&!/^Subject [123]$/.test(r.name)).length!==3)))missing.push('A/L school, stream and three subject grades')
+ if(attempts(v,'ol').some(x=>!x.olHidden&&!x.olPending&&countOL(x.olResults).startsWith('Check')))missing.push('O/L grade count')
  if(!rows.length&&!v.edu.length&&!studyRows(v).length)missing.push('a qualification or school exam')
  return [!missing.length,'Education details included','Check '+missing.join(', ')+'.']
 }
