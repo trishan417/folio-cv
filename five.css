@@ -22,3 +22,11 @@
 .schoolForm label{min-width:0}
 #refs b{color:var(--green);padding-top:6px}
 @media(max-width:390px){.schoolForm fieldset{padding:10px}.schoolPair{gap:7px;grid-template-columns:minmax(0,1fr) 82px}}
+.writerPrefs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.writerPrefs label,.writerPrefs select{min-width:0;width:100%}
+.writeBtns button{flex:1 0 auto}.draftFoot{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}
+.schoolForm legend{max-width:100%;line-height:1.4}
+article li.gradeGroup{list-style:none;display:block;max-width:100%;break-inside:avoid}
+article .gradeGroup .subjectRow{display:grid;grid-template-columns:minmax(0,1fr) 5.4em;gap:1em;align-items:baseline;padding:3px 0;max-width:30em;line-height:1.4}
+article .subjectRow .examGrade{display:grid;grid-template-columns:1em minmax(0,1fr);gap:.5em;font-weight:700;font-variant-numeric:tabular-nums}
+article .examGrade span{font-weight:400}

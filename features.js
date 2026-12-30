@@ -13,13 +13,21 @@ function sections(v){
  return ordering(v).filter(i=>!v.hiddenSections?.includes(i)).map(i=>[v.headings?.[i]?.trim()||all[i][0],all[i][1],i]).filter(x=>x[1].length)
 }
 const contact=v=>[v.email,v.phone,v.location,v.link,v.linkedin,v.github].filter(Boolean).join(' | ')
+function bulletMarkup(o){
+ return o.bullets.map((x,i)=>{
+ const row=o.results?.find(r=>r.index===i)
+ if(!row)return '<li>'+formatted(x)+'</li>'
+ if(row!==o.results[0])return ''
+ return '<li class="gradeGroup">'+o.results.map(r=>'<div class="subjectRow"><span>'+esc(r.name)+'</span><span class="examGrade">'+(r.grade?'<span aria-hidden="true">—</span> '+esc(r.grade):'')+'</span></div>').join('')+'</li>'
+ }).join('')
+}
 function paint(el,v,t){
  const ats=t==='ATS'
  el.className=t.toLowerCase()+(v.compact?' compact':'');el.style.setProperty('--ink',v.ink)
  const info=contactLayout(v,ats)
  el.innerHTML='<div class=mast><h2>'+esc(v.name)+'</h2><h3>'+esc(v.role)+'</h3><address>'+info+'</address></div>'+sections(v).map(([name,items,sid])=>'<div class=part data-sid="'+sid+'"'+(v.breaks?.includes(sid)?' data-break="yes"':'')+'><h4>'+esc(name)+'</h4><div>'+items.map(o=>{
  if(o.body)return sid===4&&!ats?o.body.split(',').filter(x=>x.trim()).map(x=>'<span class=chip>'+esc(x.trim())+'</span>').join(''):'<div>'+formatted(o.body)+'</div>'
- return (ats?'<div><b>'+esc(o.title)+'</b></div><div>'+esc([o.place,o.dates].filter(Boolean).join(' | '))+'</div>':'<div class=row><b>'+esc(o.title)+'</b><small class=push>'+esc(o.dates)+'</small></div><em>'+esc(o.place)+'</em>')+'<ul>'+o.bullets.map(x=>'<li>'+formatted(x)+'</li>').join('')+'</ul>'
+ return (ats?'<div><b>'+esc(o.title)+'</b></div><div>'+esc([o.place,o.dates].filter(Boolean).join(' | '))+'</div>':'<div class=row><b>'+esc(o.title)+'</b><small class=push>'+esc(o.dates)+'</small></div><em>'+esc(o.place)+'</em>')+'<ul>'+bulletMarkup(o)+'</ul>'
  }).join('')+'</div></div>').join('')
  addSignature(el,v,t)
  finishLayout(el,v,t)
@@ -45,7 +53,7 @@ function paragraphs(){
  let rows=[['name',d.name],['role',d.role],['text',contact(d)]]
  for(let [title,entries,id] of sections(d)){
  rows.push(['heading',title,d.breaks?.includes(id)&&rows.some(r=>r[1])])
- for(let o of entries)if(o.body)rows.push(['text',o.body]);else rows.push(['role',o.title],['text',[o.place,o.dates].filter(Boolean).join(' | ')],...o.bullets.map(x=>['text','- '+x]))
+ for(let o of entries)if(o.body)rows.push(['text',o.body]);else rows.push(['role',o.title],['text',[o.place,o.dates].filter(Boolean).join(' | ')],...o.bullets.map((x,i)=>['text','- '+x,false,o.results?.find(r=>r.index===i)]))
  }
  return rows.filter(r=>r[1])
 }
@@ -78,9 +86,11 @@ function openBox(title,html){modal.innerHTML='<div class=row><h2>'+title+'</h2><
 function showText(){openBox('Reading order','<p>Plain-text version of your content. Check names, dates and section order.</p><pre>'+esc(plain())+'</pre>')}
 function docx(rows,numbered=false){
  const links=[]
- const body=rows.map(([k,t,pageBreak])=>{
- const size={name:34,role:23,heading:25,text:22}[k]
- return '<w:p><w:pPr>'+(k==='text'?'':'<w:keepNext/>')+(pageBreak?'<w:pageBreakBefore/>':'')+'<w:spacing w:before="'+(k==='heading'?210:k==='role'?95:0)+'" w:after="65"/></w:pPr>'+wordRuns(t,k,size,links)+'</w:p>'
+ const body=rows.map(([k,t,pageBreak,gradeRow])=>{
+ const aligned=gradeRow?.grade
+ const runs=aligned?wordRuns(gradeRow.name,'text',22,links)+'<w:r><w:tab/></w:r>'+wordRuns(' — '+gradeRow.grade,'text',22,links):wordRuns(t,k,{name:34,role:23,heading:25,text:22}[k],links)
+
+ return '<w:p><w:pPr>'+(k==='text'?'':'<w:keepNext/>')+(pageBreak?'<w:pageBreakBefore/>':'')+(aligned?'<w:tabs><w:tab w:val="left" w:pos="5900"/></w:tabs>':'')+'<w:spacing w:before="'+(k==='heading'?210:k==='role'?95:0)+'" w:after="65"/></w:pPr>'+runs+'</w:p>'
  }).join('')
  const files={
  '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',

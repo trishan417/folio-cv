@@ -1,4 +1,4 @@
-const examStart=/^(?![AO]L\s+[A-Za-z])(?:G\.?\s*C\.?\s*E\.?\s*)?\(?((?:O|A)\s*\/?\s*L|Ordinary Level|Advanced Level)\)?(?:\s|$|[:–-])/i
+const examStart=/^(?![AO]L\s+[A-Za-z])(?:General Certificate of Education\s*|G\.?\s*C\.?\s*E\.?\s*)?\(?((?:O|A)\s*\/?\s*L|Ordinary Level|Advanced Level)\)?(?:\s|$|[:–-])/i
 const fieldKeys=['summary','jobs','edu','projects','skills','certs','languages','customText','exams','refs',...professional.map(([k])=>k)]
 const cleanPrompt=value=>value.replace(/\b(?:exam(?:ination)?\s*)?index\s*(?:number|no\.?|#)?\s*[:.\-–#]?\s*[A-Z]{0,4}\d[\d/-]*(?:[ ]+\d+)*[A-Z]?\b/gi,'[index omitted]')
 function parseRefs(rows){
