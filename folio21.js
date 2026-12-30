@@ -32,7 +32,7 @@ function applications21(){
  <div class=actions19><button onclick="saveMaster21()">${master?'Update from editor':'Save current CV as master'}</button>
  ${master?'<button onclick="loadMaster21()">Edit a copy</button><button class="plain danger" onclick="removeMaster21()">Remove</button>':'<button onclick="modal.close();panel(0)">Edit CV</button><button onclick="startImport()">Import CV</button>'}</div><small id=masterMsg21 role=status></small></div>
  <button class=primary onclick="create21()">Create application from job ad →</button>
- <small>${vault18?'Saved locally with your protected profile.':'Guest session only. Use a protected profile or encrypted backup before leaving.'}</small>
+ <small>${vault18?'Saved with your profile.':'Guest session only. Use a protected profile or encrypted backup before leaving.'}</small>
  <div class=row><b>Saved packages</b><button class=push onclick="career20()">Job tracker</button></div>${stored||'<p>No packages saved yet.</p>'}
  <button onclick="backupDialog()">Backup &amp; restore</button></div>`)
 }
@@ -191,7 +191,7 @@ function review21(cv,input,index=-1){
  <div class=split21><div><div id=edit21>${panels.map((x,i)=>'<div class="flow20" '+(i?'hidden':'')+'>'+x+'</div>').join('')}</div>
  <label>Package name<input id=title21 maxlength=65 value="${esc(label)}"></label>
  <div class=actions19><button class=primary id=commit21>${index<0?'Save & track':'Save changes'}</button><button id=zip21>Download ZIP</button><button id=return21>${input?'Change job ad':'All applications'}</button></div>
- <small>${vault18?'Saved packages stay in your protected profile.':'Guest packages expire when the session ends. Keep a backup.'} Review every document. Send only the intended attachments. Nothing is sent automatically.</small>
+ <small>${vault18?'Saved packages stay in your profile.':'Guest packages expire when the session ends. Keep a backup.'} Review every document. Send only the intended attachments. Nothing is sent automatically.</small>
  <div id=progress21 role=status></div><div id=files21></div></div>
  <div class=preview21><div class=row><b id=pageTitle21>CV preview</b><span class=push id=count21></span></div><div class=paperTray id=tray21></div></div></div></div>`)
  const area=$('.review21'),status=$('#progress21'),tray=$('#tray21'),files=$('#files21'),button=$('#commit21')

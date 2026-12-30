@@ -66,7 +66,7 @@ function checkpoint(){
 }
 function recoveries(){
  const rows=[...snapshots18]
- openBox('Draft recovery','<p>Up to 10 snapshots '+(vault18?'in this encrypted profile.':'in this tab until you leave. Guest sessions are temporary.')+'</p>'+rows.map(({time,json},i)=>{
+ openBox('Draft recovery','<p>Up to 10 snapshots '+(vault18?'in this profile.':'in this tab until you leave. Guest sessions are temporary.')+'</p>'+rows.map(({time,json},i)=>{
  const x=JSON.parse(json)
  return '<div class="row restore17"><div><b>'+esc(x.name||'Untitled')+'</b><br>'+esc(x.role)+'<br><small>'+new Date(time).toLocaleString()+' · '+x.jobs.length+' jobs</small></div><button class=push data-recover="'+i+'">Restore</button></div>'
  }).join('')+'<button id=clear17>Clear recovery history</button>')

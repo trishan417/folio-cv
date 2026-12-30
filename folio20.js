@@ -334,7 +334,7 @@ function compare20(){
 }
 let install20,ready20=false
 function footer20(){
- return '<footer class=links20><b>Folio 21</b><button onclick="help20()">Install &amp; offline</button>'+['FAQ','Privacy','About'].map(x=>'<a href="'+x.toLowerCase()+'.html" target="_blank" rel="noopener">'+x+'</a>').join('')+'</footer>'
+ return '<footer class=links20><b>Folio 22</b><button onclick="help20()">Install &amp; offline</button>'+['FAQ','Privacy','About'].map(x=>'<a href="'+x.toLowerCase()+'.html" target="_blank" rel="noopener">'+x+'</a>').join('')+'</footer>'
 }
 function help20(){
  openBox('Help & installation','<div class=flow20><p id=offline20>'+(ready20?'Offline files are ready in this browser.':'Offline readiness has not been confirmed. Open Folio online first and allow browser storage.')+'</p><p>In Chrome or Edge, use the browser menu to install Folio. In Safari on iPhone, use Share and Add to Home Screen. Availability depends on your browser.</p><p>Installed copies use Guest mode too. Save a protected profile or backup before you close the app. Some writing features need a browser model.</p>'+(install20?'<button class=primary id=install20>Install Folio</button>':'')+footer20().replace('<button onclick="help20()">Install &amp; offline</button>','')+'</div>')

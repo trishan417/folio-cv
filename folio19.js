@@ -26,9 +26,9 @@ function home19(){
  $('#home19').innerHTML=`<div class=hero19><div class=copy19>
  <div class=kicker19><i></i> Free CV builder</div>
  <h1>Build a CV that<br>fits <em>the job.</em></h1>
- <p>Start with your experience, match it to a vacancy and download a polished A4 CV. Your draft stays in this browser.</p>
+ <p>Start with your experience, match it to a vacancy and download a polished A4 CV. Guest drafts stay in this browser.</p>
  <div class=start19><button class=primary onclick="guide19(0)">Build my CV <span>→</span></button><button onclick="enter19();startImport()">Import a CV</button></div>
- <div class=quick19><button onclick="enter19()">Open blank editor</button><button onclick="pin18(false)">Unlock saved CV</button></div>
+ <div class=quick19>${enabled22?'<button onclick="login22()">Sign in or register</button>':''}<button onclick="enter19()">Open blank editor</button><button onclick="pin18(false)">Unlock saved CV</button></div>
  </div><div class=stage19><div class=paper19 aria-hidden=true inert><article></article></div>
  <div class=switch19><button aria-label="Previous design" onclick="example19(-1)">←</button><b id=style19></b><button aria-label="Next design" onclick="example19(1)">→</button></div>
  </div></div><div class=perks19><div>${icon(12)}<b>39 CV designs</b><span>Choose an ATS layout or a visual style.</span></div><div>${icon(4)}<b>Writing help</b><span>Refine your wording with your own facts.</span></div><div>${icon(9)}<b>PDF, Word and text</b><span>Check the reading order before applying.</span></div></div>`
@@ -198,7 +198,7 @@ function tailor19(){
  }
  if(summary&&summary!==source){work.summary=summary;delete work.summaryDraft;changes.unshift(['Summary',summary])}
  if(!changes.length){openBox('Tailor a copy','<p>No useful reordering found. Add relevant skills, projects or experience, or try a more detailed job description.</p><button onclick="modal.close();panel(0)">Edit CV</button>');return}
- openBox('Review tailored CV','<div class=wizard19><p>These sections were reordered or shortened using your visible CV. Check the wording. Your current CV stays unchanged.</p>'+changes.map(([label,value])=>'<div class=change19><b>'+esc(label)+'</b><p>'+esc(value)+'</p></div>').join('')+'<label>Version name<input id=title19 maxlength=65 value="'+esc((d.target||d.role||'Application').slice(0,40)+' · tailored '+(named18.length+1))+'"></label><small>'+(vault18?'Saved in your encrypted profile.':'Guest copies expire when the session ends. Export before leaving.')+'</small><button id=apply19 class=primary>Save to My versions</button><small id=reply19 role=status></small></div>')
+ openBox('Review tailored CV','<div class=wizard19><p>These sections were reordered or shortened using your visible CV. Check the wording. Your current CV stays unchanged.</p>'+changes.map(([label,value])=>'<div class=change19><b>'+esc(label)+'</b><p>'+esc(value)+'</p></div>').join('')+'<label>Version name<input id=title19 maxlength=65 value="'+esc((d.target||d.role||'Application').slice(0,40)+' · tailored '+(named18.length+1))+'"></label><small>'+(vault18?'Saved in your profile.':'Guest copies expire when the session ends. Export before leaving.')+'</small><button id=apply19 class=primary>Save to My versions</button><small id=reply19 role=status></small></div>')
  $('#apply19').onclick=()=>{
  const title=$('#title19').value.trim()
  if(!title||named18.some(v=>v.title===title)){$('#reply19').textContent='Choose a unique version name.';return}

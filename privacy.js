@@ -38,6 +38,16 @@ async function seal18(profile,json){
  profile.revision=revision
 }
 function status18(text,failed=false){
+ if(vault18?.cloud){
+ $('#save').textContent=text
+ $('#warning').hidden=!failed
+ if(failed)$('#warning').textContent=cloudError22||'Cloud save failed. Export a backup before leaving.'
+ $('#mode18').textContent='Cloud · '+text
+ $('#note18').textContent='Signs out after 15 minutes idle. Sign out before sharing.'
+ $('#manage18').textContent='Dashboard'
+ $('#manage18').onclick=dashboard22
+ return
+ }
  $('#save').textContent=text
  $('#warning').hidden=!failed
  if(failed)$('#warning').textContent='Changes not saved. Another tab may have updated the profile, or browser storage is unavailable. Download a backup before leaving.'
@@ -62,7 +72,7 @@ async function flush18(){
  while(dirty18&&profile===vault18){
  dirty18=false
  const json=bundle18()
- if(json!==lastWrite18)await seal18(profile,json)
+ if(json!==lastWrite18)await (profile.cloud?write22(profile,json):seal18(profile,json))
  lastWrite18=json
  }
  status18('Saved');return true
@@ -75,12 +85,14 @@ function legacy18(){
  try{return !!(localStorage.getItem('folioV1')||localStorage.getItem('folioCopies'))}catch{return false}
 }
 function privacyMenu(){
+ if(vault18?.cloud)return dashboard22()
  const guest=!vault18
  openBox('Privacy & sessions','<div class=private18><div class=intro18><b>'+(guest?'Guest mode · temporary':'Private profile · unlocked')+'</b><p>'+(guest?'Your CV, versions and recovery stay in this tab. Closing, refreshing or 15 minutes of inactivity clears them. Download a copy before leaving.':'Your CV, versions and recovery are encrypted on this browser. Lock before someone else uses this device. The editor locks after 15 minutes of inactivity.')+'</p></div>'+
+ (guest&&enabled22?'<button onclick="login22()">Sign in or register for cloud saving</button>':'')+
  (guest?'<button class=primary onclick="pin18(false)">Continue previous CV</button><label class=choice18><input type=checkbox onchange="if(this.checked)pin18(true)"> Remember my CV on this browser</label><small>Use a separate profile ID for each person. Keep Guest mode on shared computers.</small>':'')+
  (guest?'':'<button onclick="changePin20()">Change PIN or passphrase</button>')+'<button onclick="end18()">'+(guest?'End guest session':'Lock and return to Guest mode')+'</button>'+
  (legacy18()?'<div class=legacy18>Older Folio data on this browser is unencrypted. It stays hidden at startup. On a shared computer, remove it after saving your own backup.'+(guest?'<button onclick="older18()">Recover my older draft</button>':'')+'<button onclick="oldMenu18()">Clear older unencrypted data</button></div>':'')+
- (guest?'':'<button class="plain danger" onclick="eraseMenu18()">Delete this profile</button>')+'<small>Folio does not upload drafts. Downloads, browser autofill, clipboard contents and copies you share are separate.</small></div>')
+ (guest?'':'<button class="plain danger" onclick="eraseMenu18()">Delete this profile</button>')+'<small>Local profiles and guest drafts remain on this device. Downloads, browser autofill, clipboard contents and copies you share are separate.</small></div>')
 }
 function pin18(create){
  openBox(create?'Remember my CV':'Continue previous CV','<form id=pinForm18 class=private18 autocomplete=off><p>'+(create?'Choose a PIN of at least 8 digits or a longer passphrase. Use a unique passphrase for better protection. There is no PIN reset. This saves your draft, versions and recovery on this browser.':'Enter your profile ID and PIN or passphrase. Opening the saved CV replaces this temporary session.')+'</p><label>Profile ID<input id=alias19 maxlength=64 autocomplete=off placeholder="Choose a private nickname" '+(create?'required':'')+'></label><small>'+(create?'Remember this ID. Profiles stay on this browser.':'For a Version 18 profile, leave the ID empty.')+'</small><label>PIN or passphrase<input type=password required maxlength=128 autocomplete=off id=secret18></label>'+
@@ -189,6 +201,7 @@ async function end18(automatic=false){
  ending18=false;document.documentElement.classList.remove('concealed18');return
  }
  }
+ if(vault18?.cloud)await Promise.race([client22.auth.signOut({scope:'local'}).catch(()=>{}),new Promise(done=>setTimeout(done,1800))])
  resetTab18()
 }
 channel18?.addEventListener('message',e=>{if(vault18&&e.data===(vault18.id==='owner'?'erase':vault18.id)&&!ending18)resetTab18()})
