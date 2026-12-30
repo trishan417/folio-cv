@@ -44,11 +44,11 @@ function photoUI(){
 }
 function refreshPhoto(){if($('#photoBox'))$('#photoBox').innerHTML=photoUI()}
 function pickPhoto(){$('#pick').click()}
-function copies(){try{return JSON.parse(localStorage.folioCopies||'[]')}catch{return []}}
+function copies(){return structuredClone(named18)}
 function versions(){
- openBox('My versions','<button onclick="backupDialog()">Backup & restore</button><p>Save a named copy before tailoring your CV. Each copy includes the job description, design and photo, and stays in this browser.</p><label>Version name<input id=versionName placeholder="e.g. Analyst · Colombo" maxlength=65></label><button class=primary onclick="saveCopy()">Save a copy</button><p id=copyMsg role=status></p>'+copies().map((x,i)=>`<div class="row sorter"><div><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(x.cv.theme)}</small></div><button class=push onclick="restoreCopy(${i})">Load</button><button class="danger plain" onclick="removeCopy(${i})">Delete</button></div>`).join(''))
+ openBox('My versions','<button onclick="backupDialog()">Backup & restore</button><p>Save a named copy before tailoring your CV. Each copy includes the job description, design and photo, and stays '+(vault18?'in this encrypted profile.':'only until this guest session ends.')+'</p><label>Version name<input id=versionName placeholder="e.g. Analyst · Colombo" maxlength=65></label><button class=primary onclick="saveCopy()">Save a copy</button><p id=copyMsg role=status></p>'+copies().map((x,i)=>`<div class="row sorter"><div><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(x.cv.theme)}</small></div><button class=push onclick="restoreCopy(${i})">Load</button><button class="danger plain" onclick="removeCopy(${i})">Delete</button></div>`).join(''))
 }
-function writeCopies(list){try{localStorage.folioCopies=JSON.stringify(list);versions();return true}catch{$('#copyMsg').textContent='Unable to save. Browser storage may be full.';return false}}
+function writeCopies(list){named18=structuredClone(list);save18();versions();return true}
 function saveCopy(){
  let title=$('#versionName').value.trim()
  if(!title){$('#copyMsg').textContent='Enter a name for this copy.';return}

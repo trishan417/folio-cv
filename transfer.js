@@ -136,15 +136,7 @@ async function loadBackup(input){
  if(input.files[0]!==f)return
  status.textContent=(next.name||'Untitled')+' · '+next.theme+' · '+saved.length+' saved versions. Restore replaces the current draft. Existing named versions are kept. Conflicting names get a suffix.'
  btn.disabled=false;btn.onclick=()=>{
- const oldDraft=localStorage.getItem('folioV1')
- try{
- const merged=mergeCopies(copies(),saved)
- localStorage.setItem('folioV1',JSON.stringify(next))
- if(saved.length)localStorage.setItem('folioCopies',JSON.stringify(merged))
- }catch{
- if(oldDraft!==null)localStorage.setItem('folioV1',oldDraft);else localStorage.removeItem('folioV1')
- status.textContent='Storage is full or unavailable. Restore cancelled.';return
- }
+ named18=mergeCopies(copies(),saved)
  d=next;job=d.job||'';modal.close();panel(0);render()
  }
  }catch{status.textContent='Choose a valid Folio backup below 16 MB. Nothing has changed.'}

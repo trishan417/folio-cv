@@ -54,39 +54,19 @@ function insertExample(){
  r.scrollIntoView({block:'center'})
 }
 // Keep recoverable revisions separate from the live draft and named copies.
-let historyDB,lastCheckpoint='',lastStamp=0,historyError=false
-function revisions(){
- return historyDB??=new Promise((resolve,reject)=>{
- const open=indexedDB.open('FolioRecovery',1)
- open.onupgradeneeded=()=>open.result.createObjectStore('drafts',{autoIncrement:true})
- open.onerror=()=>reject(open.error);open.onsuccess=()=>resolve(open.result)
- })
-}
-async function snapshot17(json){
- if(!json||json===lastCheckpoint)return
- lastCheckpoint=json;lastStamp=Date.now()
- try{
- const db=await revisions(),tx=db.transaction('drafts','readwrite'),store=tx.objectStore('drafts')
- tx.onabort=()=>historyError=true
- const latest=store.openCursor(null,"prev")
- latest.onsuccess=()=>{if(latest.result?.value.json===json)return
- store.add({time:Date.now(),json})
- const keys=store.getAllKeys()
- keys.onsuccess=()=>keys.result.slice(0,-10).forEach(k=>store.delete(k))
- }
- }catch{historyError=true}
+let snapshots18=[],lastStamp=0
+function snapshot17(json){
+ if(!json||snapshots18[0]?.json===json)return
+ snapshots18.unshift({time:Date.now(),json});snapshots18.length=Math.min(10,snapshots18.length)
+ lastStamp=Date.now()
 }
 function checkpoint(){
  if(!previous){snapshot17(JSON.stringify(d));return}
  if(previous!==JSON.stringify(d)&&(Date.now()-lastStamp>60000||!document.activeElement?.matches('input,textarea,select')))snapshot17(previous)
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)snapshot17(previous)})
-async function recoveries(){
- try{
- const db=await revisions(),q=db.transaction('drafts').objectStore('drafts').getAll()
- q.onsuccess=()=>{
- const rows=q.result.reverse()
- openBox('Draft recovery','<p>Up to 10 automatic snapshots on this browser, including photos and private details. Clearing site data removes them.</p>'+(historyError?'<p>Some snapshots could not be saved.</p>':'')+rows.map(({time,json},i)=>{
+function recoveries(){
+ const rows=[...snapshots18]
+ openBox('Draft recovery','<p>Up to 10 snapshots '+(vault18?'in this encrypted profile.':'in this tab until you leave. Guest sessions are temporary.')+'</p>'+rows.map(({time,json},i)=>{
  const x=JSON.parse(json)
  return '<div class="row restore17"><div><b>'+esc(x.name||'Untitled')+'</b><br>'+esc(x.role)+'<br><small>'+new Date(time).toLocaleString()+' · '+x.jobs.length+' jobs</small></div><button class=push data-recover="'+i+'">Restore</button></div>'
  }).join('')+'<button id=clear17>Clear recovery history</button>')
@@ -94,11 +74,7 @@ async function recoveries(){
  if(!confirm('Restore this snapshot? You can undo this change.'))return
  snapshot17(JSON.stringify(d));d=JSON.parse(rows[b.dataset.recover].json);job=d.job||'';modal.close();panel(0);render()
  })
- $('#clear17').onclick=()=>{if(confirm('Delete all recovery snapshots on this browser? Your current CV and named versions stay saved.')){
- db.transaction('drafts','readwrite').objectStore('drafts').clear();lastCheckpoint='';modal.close()}}
- }
- q.onerror=()=>openBox('Draft recovery','History unavailable. Use Backup &amp; restore.')
- }catch{openBox('Draft recovery','Browser storage unavailable. Use Backup &amp; restore.')}
+ $('#clear17').onclick=()=>{if(confirm('Clear these recovery snapshots? Your draft and named versions stay available.')){snapshots18=[];lastStamp=Date.now();save18();modal.close()}}
 }
 // Move intact sections only when the final pair becomes more evenly filled.
 function balancePages(){
