@@ -25,6 +25,7 @@ function dropPart(e){e.preventDefault();let key=e.dataTransfer.getData('applicat
 const groups={exams:['Exam & year','School or board','Subject','Grade'],refs:['Full name','Role & organisation','Email','Phone']}
 function records(list){return (list||[]).map(row=>({body:row.filter(x=>x?.trim()).join(' · ')})).filter(x=>x.body)}
 function groupUI(k){
+ if(k==='refs')return (d.refs||[]).map((row,i)=>'<fieldset class="refEditor wide"><legend>Reference '+(i+1)+'</legend>'+groups.refs.map((label,j)=>'<label class="'+(j<2?'wide':'')+'">'+label+'<input type="'+(['text','text','email','tel'][j])+'" value="'+esc(row[j])+'" oninput="d.refs['+i+']['+j+']=this.value;render()"></label>').join('')+'<button class="danger plain wide" onclick="rowChange(\'refs\','+i+')">Remove reference '+(i+1)+'</button></fieldset>').join('')+'<button class=wide onclick="rowChange(\'refs\')">+ Add reference</button>'
  return (d[k]||[]).map((row,i)=>(k==='refs'?'<b class=wide>Reference '+(i+1)+'</b>':'')+groups[k].map((label,j)=>`<label>${label}<input value="${esc(row[j])}" oninput="d.${k}[${i}][${j}]=this.value;render()"></label>`).join('')+`<button class="danger plain wide" onclick="rowChange('${k}',${i})">Remove</button>`).join('')+`<button class=wide onclick="rowChange('${k}')">+ Add ${k==='refs'?'reference':'exam result'}</button>`
 }
 function rowChange(k,i){const rows=d[k]??=[];if(i==null)rows.push(k==='exams'&&rows.length?[...rows.at(-1).slice(0,2),'','']:['','','','']);else rows.splice(i,1);$('#'+k).innerHTML=groupUI(k);render()}

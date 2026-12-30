@@ -44,8 +44,7 @@ function schoolEntries(v){
  }else if(read('olResults'))bullets.push('Results: '+read('olResults'))
  for(const [key,label] of examLabels)if(key.startsWith(level)&&read(key))bullets.push(label+': '+read(key))
  if(!place&&!dates&&!bullets.length)return null
- if(index)bullets.push('Index No. '+index)
- return {title,place,dates,bullets,...(results.length?{results}:{})}
+ return {title,place,dates,bullets,examIndex:index,...(results.length?{results}:{})}
  }).filter(Boolean).sort((a,b)=>b.dates.localeCompare(a.dates)))
 }
 function educationCheck(v){

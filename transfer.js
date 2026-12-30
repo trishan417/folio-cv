@@ -3,13 +3,19 @@ const fieldKeys=['summary','jobs','edu','projects','skills','certs','languages',
 const cleanPrompt=value=>value.replace(/\b(?:exam(?:ination)?\s*)?index\s*(?:number|no\.?|#)?\s*[:.\-–#]?\s*[A-Z]{0,4}\d[\d/-]*(?:[ ]+\d+)*[A-Z]?\b/gi,'[index omitted]')
 function parseRefs(rows){
  const out=[]
- for(const line of rows){
+ for(let line of rows){
+ const next=/^Reference\s+\d+\s*:\s*/i
+ if(next.test(line)){
+ const name=line.replace(next,'')
+ if(!/^(email|phone):/i.test(name)){out.push([name,'','','']);continue}
+ out.push(['','','','']);line=name
+ }
  const email=line.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0]||''
  const phone=line.replace(email,'').match(/(?:\+?\d|\(\d)[\d ().-]{5,}\d/)?.[0]||''
  const rest=line.replace(email,'').replace(phone,'').replace(/\b(?:telephone|e-?mail|phone|tel|mobile)\s*:/gi,'').split(/[·|]/).map(s=>s.trim()).filter(Boolean)
  const prev=out.at(-1)
- if(prev&&(!rest.length||(!prev[1]&&!prev[2]&&!prev[3]&&rest.length===1))){
- if(rest.length)prev[1]=rest[0]
+ if(prev&&(!rest.length||(!prev[1]&&!prev[2]&&!prev[3]&&rest.length>=1))){
+ if(rest.length)prev[1]=rest.join(' · ')
  if(email)prev[2]=email
  if(phone)prev[3]=phone
  }else out.push([rest.shift()||'',rest.join(' · '),email,phone])
@@ -31,6 +37,12 @@ function splitExams(parts,v){
  const {fields:f,level:k}=group
  let line=str.replace(/^[-·|:–\s]+|[-·|:–\s]+$/g,'')
  if(!line)return
+ const inline=line.match(/(?:^|\s+|\|)Index\s*(?:No\.?|Number|#)\s*[:#]?\s*(.+)$/i)
+ if(inline){
+ f[k+'Index']=inline[1].trim()
+ line=line.slice(0,inline.index).replace(/[ |·]+$/,'')
+ if(!line)return
+ }
  let m=line.match(/^(?:exam\s*)?index\s*(?:number|no\.?|#)?\s*[:.#-]?\s*(.+)/i)
  if(m){f[k+'Index']=m[1].trim();return}
  for(const [key,label] of examLabels)if(line.toLowerCase().startsWith(label.toLowerCase()+':')){f[key]=line.slice(label.length+1).trim();return}

@@ -30,3 +30,26 @@ article li.gradeGroup{list-style:none;display:block;max-width:100%;break-inside:
 article .gradeGroup .subjectRow{display:grid;grid-template-columns:minmax(0,1fr) 5.4em;gap:1em;align-items:baseline;padding:3px 0;max-width:30em;line-height:1.4}
 article .subjectRow .examGrade{display:grid;grid-template-columns:1em minmax(0,1fr);gap:.5em;font-weight:700;font-variant-numeric:tabular-nums}
 article .examGrade span{font-weight:400}
+article .schoolIndex{display:flex;align-items:baseline;gap:4px 16px;justify-content:space-between;line-height:1.35;color:var(--ink)}
+article .schoolIndex>span{min-width:0;overflow-wrap:anywhere}
+article .schoolIndex>span:last-child{flex:none;max-width:46%;text-align:right;color:inherit;font-size:.9em;font-variant-numeric:tabular-nums}
+article.ats .schoolIndex{color:inherit}
+article .refPair{display:grid;grid-template-columns:minmax(0,1fr);break-inside:avoid}
+article .refPair.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+article .refPair+.refPair{margin-top:14px;border-top:1px solid #d7dfdf;padding-top:13px}
+article .refPair .refCard{min-width:0;line-height:1.35;overflow-wrap:anywhere}
+article .refPair.two .refCard:first-child{padding-right:19px}
+article .refPair.two .refCard+.refCard{border-left:1px solid #bccbc9;padding-left:21px}
+article .refCard>b{display:block;font-size:1.08em;margin-bottom:3px}
+article .refRole{font-size:.94em;color:var(--ink);margin-bottom:7px}
+article .refLine{display:flex;font-size:.9em;align-items:baseline;gap:7px;margin-top:4px}
+article .refLine svg{align-self:flex-start;width:1em;height:1em;flex:none;margin-top:.15em;color:var(--ink)}
+article .refLine a{min-width:0;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+article .refLine a:hover{text-decoration:underline}
+article.ats .refRole,article.ats .refLine{font-size:inherit;color:inherit;margin:0}
+article.ats .refLine{display:block}
+article.ats .refPair+.refPair{border:0;margin-top:12px;padding:0}
+.refEditor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;margin:0;padding:14px;background:#f6faf9;border:1px solid #d6e5e1;border-radius:12px}
+.refEditor legend{color:var(--green);font-weight:bold;padding:0 7px}
+.refEditor label{min-width:0}.refEditor input{background:white}.refEditor button{justify-self:start}
+@media(max-width:480px){.refEditor label{grid-column:1/-1}}
