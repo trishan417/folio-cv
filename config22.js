@@ -1,2 +1,1 @@
-// Public client settings only. Never use a service-role or secret key.
-const settings22={url:'',key:'',google:false}
+const settings22={url:'https://rgopcypalzischylxkdy.supabase.co',key:'sb_publishable_ozEfvP-Ub4S7S35uHcHJpg_QM9dl_px',google:false}

@@ -13,13 +13,21 @@ create policy add_own on public.folio_workspaces for insert to authenticated wit
 create policy edit_own on public.folio_workspaces for update to authenticated using ((select auth.uid())=owner_id) with check ((select auth.uid())=owner_id);
 -- Require a recent login, including for Google accounts. Revoked tokens
 -- cannot recreate the workspace after deletion because of the foreign key.
-create function public.folio_delete_self() returns void language plpgsql security definer set search_path='' as $$
+create schema folio_private;
+revoke all on schema folio_private from public,anon;
+grant usage on schema folio_private to authenticated;
+create function folio_private.delete_self() returns void language plpgsql security definer set search_path='' as $$
 begin
  if auth.uid() is null or not exists (
- select 1 from auth.users where id=auth.uid() and last_sign_in_at > now()-interval '5 minutes'
+ select 1 from auth.sessions where user_id=auth.uid() and id=(auth.jwt()->>'session_id')::uuid and created_at > now()-interval '5 minutes'
  ) then raise exception 'Sign in again before deletion'; end if;
  delete from auth.users where id=auth.uid();
 end $$;
+revoke all on function folio_private.delete_self() from public,anon;
+grant execute on function folio_private.delete_self() to authenticated;
+create function public.folio_delete_self() returns void language sql security invoker set search_path='' as $$
+ select folio_private.delete_self()
+$$;
 revoke all on function public.folio_delete_self() from public,anon;
 grant execute on function public.folio_delete_self() to authenticated;
 commit;
