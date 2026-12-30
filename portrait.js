@@ -35,7 +35,7 @@ async function loadPhoto(input){
  try{
  img.src=url;await img.decode();if(draft!==d)return
  incoming=img;turns=0;editingPhoto=existing
- openBox('Frame your photo',`<p>${existing?'Editing the saved crop. Choose Change to use the original file again.':'Only the cropped photo is saved on this device.'} Drag the photo to reposition it.</p><canvas width=480 height=480 id=crop aria-label="Photo crop preview"></canvas>
+ openBox('Frame your photo',`<p>${existing?'Editing the saved crop. Choose Change to use the original file again.':'Your CV includes only the crop. Signed-in accounts sync it to the cloud.'} Drag the photo to reposition it.</p><canvas width=480 height=480 id=crop aria-label="Photo crop preview"></canvas>
  <div class=cropTools><button onclick="rotatePhoto(-1)">Rotate left</button><button onclick="rotatePhoto(1)">Rotate right</button><button onclick="resetCrop()">Reset</button></div>
  ${photoTuning()}${frameControls(true)}${['Zoom','Horizontal','Vertical'].map((label,i)=>`<label class="row slider">${label}<input type=range id=slider${i} min="${i?0:100}" max="${i?100:300}" value="${i?50:100}" oninput="drawCrop()"></label>`).join('')}
  <button class=primary onclick="usePhoto()">Use photo</button>`)

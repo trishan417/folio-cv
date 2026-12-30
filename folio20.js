@@ -5,6 +5,7 @@ const jobKeys20=['company','role','stage','date','notes','version']
 function validateCareer20(source){
  const out={jobs:[],favs:[]}
  if(!source)return out
+ if(Array.isArray(source.bin23))out.bin23=source.bin23.map(x=>({title:String(x.title),date:String(x.date),removed:Number(x.removed),master:!!x.master,linked:(x.linked||[]).filter(validId21),cv:cleanBackup({format:'FolioCV',version:12,draft:x.cv})}))
  if(!Array.isArray(source.jobs)||!Array.isArray(source.favs))throw Error()
  if(source.master)out.master=cleanBackup({format:"FolioCV",version:12,draft:source.master})
  out.favs=[...new Set(source.favs.filter(x=>themes.includes(x)))]
@@ -14,6 +15,7 @@ function validateCareer20(source){
  if(typeof x[k]!=='string'||x[k].length>4000)throw Error()
  row[k]=x[k]
  }
+ if(validId21(x.link23))row.link23=x.link23
  if(validId21(x.packageId))row.packageId=x.packageId
  if(!stages20.includes(row.stage))throw Error()
  return row
@@ -21,6 +23,7 @@ function validateCareer20(source){
  return out
 }
 function mergeCareer20(extra){
+ for(const x of extra.bin23||[])if(!bin23().some(y=>y.removed===x.removed&&y.title===x.title))bin23().push(x)
  careerData20.favs=[...new Set([...careerData20.favs,...extra.favs])]
  const key=row=>row.packageId||JSON.stringify(jobKeys20.map(k=>row[k]))
  const known=new Set(careerData20.jobs.map(key))
@@ -47,6 +50,7 @@ function job20(i=-1){
  $('#job20').onsubmit=e=>{
  e.preventDefault()
  const row=Object.fromEntries(new FormData(e.target))
+ if(x.link23&&!row.version)row.link23=x.link23
  if(x.packageId&&row.version===x.version)row.packageId=x.packageId
  if(i<0)careerData20.jobs.push(row);else careerData20.jobs[i]=row
  save18();career20()
@@ -334,7 +338,7 @@ function compare20(){
 }
 let install20,ready20=false
 function footer20(){
- return '<footer class=links20><b>Folio 22</b><button onclick="help20()">Install &amp; offline</button>'+['FAQ','Privacy','About'].map(x=>'<a href="'+x.toLowerCase()+'.html" target="_blank" rel="noopener">'+x+'</a>').join('')+'</footer>'
+ return '<footer class=links20><b>Folio 23</b><button onclick="help20()">Install &amp; offline</button>'+['FAQ','Privacy','About'].map(x=>'<a href="'+x.toLowerCase()+'.html" target="_blank" rel="noopener">'+x+'</a>').join('')+'</footer>'
 }
 function help20(){
  openBox('Help & installation','<div class=flow20><p id=offline20>'+(ready20?'Offline files are ready in this browser.':'Offline readiness has not been confirmed. Open Folio online first and allow browser storage.')+'</p><p>In Chrome or Edge, use the browser menu to install Folio. In Safari on iPhone, use Share and Add to Home Screen. Availability depends on your browser.</p><p>Installed copies use Guest mode too. Save a protected profile or backup before you close the app. Some writing features need a browser model.</p>'+(install20?'<button class=primary id=install20>Install Folio</button>':'')+footer20().replace('<button onclick="help20()">Install &amp; offline</button>','')+'</div>')

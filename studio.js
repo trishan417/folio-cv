@@ -46,7 +46,7 @@ function refreshPhoto(){if($('#photoBox'))$('#photoBox').innerHTML=photoUI()}
 function pickPhoto(){$('#pick').click()}
 function copies(){return structuredClone(named18)}
 function versions(){
- openBox('My versions','<button onclick="applications21()">Applications</button> <button onclick="compare20()">Compare versions</button> <button onclick="backupDialog()">Backup & restore</button><p>Save a named copy before tailoring your CV. Each copy includes the job description, design and photo, and stays '+(vault18?'in this profile.':'only until this guest session ends.')+'</p><label>Version name<input id=versionName placeholder="e.g. Analyst · Colombo" maxlength=65></label><button class=primary onclick="saveCopy()">Save a copy</button><p id=copyMsg role=status></p>'+copies().map((x,i)=>`<div class="row sorter"><div><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(x.cv.theme)}</small></div><button class=push onclick="restoreCopy(${i})">Load</button><button class="danger plain" onclick="removeCopy(${i})">Delete</button></div>`).join(''))
+ openBox('My versions','<button onclick="recycle23()">Recycle bin</button> <button onclick="applications21()">Applications</button> <button onclick="compare20()">Compare versions</button> <button onclick="backupDialog()">Backup & restore</button><p>Save a named copy before tailoring your CV. Each copy includes the job description, design and photo, and stays '+(vault18?'in this profile.':'only until this guest session ends.')+'</p><label>Version name<input id=versionName placeholder="e.g. Analyst · Colombo" maxlength=65></label><button class=primary onclick="saveCopy()">Save a copy</button><p id=copyMsg role=status></p>'+copies().map((x,i)=>`<div class="row sorter"><div><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(x.cv.theme)}</small></div><button class=push onclick="restoreCopy(${i})">Load</button><button class="danger plain" onclick="removeCopy(${i})">Delete</button></div>`).join(''))
 }
 function writeCopies(list){named18=structuredClone(list);save18();versions();return true}
 function saveCopy(){
@@ -56,4 +56,4 @@ function saveCopy(){
  writeCopies([{title,date:new Date().toLocaleDateString(),cv:d},...list])
 }
 function restoreCopy(i){const x=copies()[i];if(!x||!confirm('Replace the current draft with this copy? Save your draft as a version first if you want to keep it.'))return;d=x.cv;delete d.package21;job=d.job||'';modal.close();panel(0);render()}
-function removeCopy(i){const list=copies();if(confirm('Delete this saved copy? Your current draft will stay unchanged.')){list.splice(i,1);writeCopies(list)}}
+

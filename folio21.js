@@ -5,7 +5,7 @@ function validatePackage21(raw){
  if(!validId21(raw.id))throw Error('Invalid package ID')
  const result={id:raw.id}
  for(const k of ['subject','email','interview','report']){
- if(typeof raw[k]!=='string'||raw[k].length>150000)throw Error('Invalid package text')
+ if(typeof raw[k]!=='string'||raw[k].length>64000000)throw Error('Invalid package text')
  result[k]=raw[k]
  }
  return result
@@ -47,8 +47,8 @@ function loadMaster21(){
  editCopy21(careerData20.master)
 }
 function removeMaster21(){
- if(confirm('Remove the Master CV from this session or profile? Your editor, versions and packages stay unchanged.')){
- delete careerData20.master;save18();applications21()
+ if(confirm('Move the Master CV to the recycle bin? Your editor, versions and packages stay unchanged.')){
+ trash23({title:'Master CV',cv:careerData20.master,date:new Date().toLocaleDateString()},true);delete careerData20.master;save18();applications21()
  }
 }
 function editCopy21(cv){
@@ -199,7 +199,7 @@ function review21(cv,input,index=-1){
  const allowClose=()=>!dirty||confirm("Discard unsaved package edits?")
  const closeBtn=modal.querySelector("button.push.plain")
  if(closeBtn)closeBtn.onclick=()=>{if(allowClose())modal.close()}
- area.onkeydown=e=>{if(e.key==="Escape"&&!allowClose())e.preventDefault()}
+ modal.oncancel=e=>{if(area.isConnected&&!allowClose())e.preventDefault()}
  const preview=()=>{
  if(!area.isConnected||!modal.open)return
  const letter=tab===1&&cv.letter.trim()

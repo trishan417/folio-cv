@@ -30,7 +30,7 @@ async function derive18(pin,salt){
  const material=await crypto.subtle.importKey('raw',encoder18.encode(pin),'PBKDF2',false,['deriveKey'])
  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
 }
-function bundle18(){return JSON.stringify({draft:d,versions:named18,history:snapshots18,extras:careerData20})}
+function bundle18(){return JSON.stringify({draft:d,versions:named18,history:snapshots18,extras:careerData20,...(vault18?.cloud?{display:vault18.display,avatar:vault18.avatar}:{})})}
 async function seal18(profile,json){
  const iv=random18(12),revision=crypto.randomUUID()
  const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv},profile.key,encoder18.encode(json))
@@ -40,10 +40,11 @@ async function seal18(profile,json){
 function status18(text,failed=false){
  if(vault18?.cloud){
  $('#save').textContent=text
+ $('#session18').classList.toggle('syncFail23',failed)
  $('#warning').hidden=!failed
  if(failed)$('#warning').textContent=cloudError22||'Cloud save failed. Export a backup before leaving.'
  $('#mode18').textContent='Cloud · '+text
- $('#note18').textContent='Signs out after 15 minutes idle. Sign out before sharing.'
+ $('#note18').textContent='Auto-sync · signs out after 15 minutes idle.'
  $('#manage18').textContent='Dashboard'
  $('#manage18').onclick=dashboard22
  return
@@ -57,7 +58,7 @@ function status18(text,failed=false){
  $('#manage18').onclick=vault18?()=>end18():privacyMenu
 }
 function save18(){
- if(ending18)return
+ if(ending18||applying23)return
  if(!vault18){status18('Guest · temporary');return}
  dirty18=true;status18('Saving…')
  clearTimeout(delay18);delay18=setTimeout(flush18,300)
@@ -72,11 +73,20 @@ async function flush18(){
  while(dirty18&&profile===vault18){
  dirty18=false
  const json=bundle18()
- if(json!==lastWrite18)await (profile.cloud?write22(profile,json):seal18(profile,json))
+ if(profile.cloud){
+ if(json!==lastWrite18){
+ await checkpoint23(profile,json)
+ if(!navigator.onLine){cloudError22='Offline. Folio will retry when connected.';throw Error()}
+ await write22(profile,json)
+ }
+ await clearPending23(profile)
+ }else if(json!==lastWrite18)await seal18(profile,json)
  lastWrite18=json
  }
  status18('Saved');return true
- }catch{dirty18=true;status18('Save failed',true);return false}
+ }catch{dirty18=true
+ if(profile.cloud){await checkpoint23(profile,bundle18());cloudError22=(cloudError22||'Cloud save failed.')+(profile.noDisk?' Export a backup now.':' Recovery saved on this device.')}
+ status18('Save failed',true);return false}
  finally{queueMicrotask(()=>{writing18=null})}
  })()
  return writing18
@@ -197,6 +207,7 @@ async function end18(automatic=false){
  ending18=true;conceal18()
  if(vault18){
  const saved=await Promise.race([flush18(),new Promise(resolve=>setTimeout(()=>resolve(false),5000))])
+ if(!saved&&vault18.cloud)await checkpoint23(vault18,bundle18())
  if(!saved&&!automatic&&!confirm('Latest changes might not be saved. Lock anyway?')){
  ending18=false;document.documentElement.classList.remove('concealed18');return
  }

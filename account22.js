@@ -20,32 +20,15 @@ function connect22(callback=false){
 async function write22(profile,json){
  cloudError22=''
  if(new Blob([json]).size>23000000){cloudError22='Workspace too large. Export a backup and remove older copies.';throw Error()}
- const payload={...JSON.parse(json),display:profile.display}
+ const payload={...JSON.parse(json),display:profile.display,recovery23:profile.secret}
  const table=client22.from('folio_workspaces')
  const query=profile.revision?table.update({payload,revision:crypto.randomUUID()}).eq('owner_id',profile.id).eq('revision',profile.revision):table.insert({payload})
  const {data,error}=await query.select('revision').maybeSingle()
  if(error||!data){
- cloudError22=(!error||error.code==='23505')?'Another device saved a newer version. Export your edits before signing in again.':'Cloud save failed. Check your connection and retry or export your changes.'
+ conflict23=(!error||error.code==='23505');cloudError22=conflict23?'Another device saved a newer version. Open Dashboard to merge both copies.':'Cloud save failed. Check your connection and retry or export your changes.'
  throw Error()
  }
- profile.revision=data.revision
-}
-async function openCloud22(){
- const {data:{user},error}=await client22.auth.getUser()
- if(error||!user||ending18)throw Error()
- const result=await client22.from('folio_workspaces').select('revision,payload').eq('owner_id',user.id).maybeSingle()
- if(result.error||ending18||vault18)throw Error()
- const row=result.data,p=row?.payload
- const clean=x=>cleanBackup({format:'FolioCV',version:12,draft:x})
- const draft=p?clean(p.draft):fresh18()
- const versions=p?p.versions.map(v=>({title:String(v.title),date:String(v.date),cv:clean(v.cv)})):[]
- const history=p?p.history.slice(0,10).map(h=>({time:Number(h.time),json:JSON.stringify(clean(JSON.parse(h.json)))})):[]
- const extras=validateCareer20(p?.extras)
- cloudError22=''
- replace18(draft,versions,history,extras)
- vault18={cloud:true,id:user.id,email:user.email,display:String(p?.display||'').slice(0,80),revision:row?.revision}
- lastWrite18=bundle18()
- enter19();activity18();status18('Connected');dashboard22()
+ profile.revision=data.revision;profile.saved=Date.now();conflict23=false
 }
 function login22(view='login'){
  if(!enabled22||vault18||busy22)return
@@ -63,6 +46,7 @@ function login22(view='login'){
  const form=$('#auth22'),msg=form.querySelector('[role=status]')
  async function submit(google){
  if(busy22||ending18)return
+ if(!navigator.onLine){msg.textContent="Connect to the internet to sign in, or close this window to work as a guest.";return}
  if(!reset&&!forgot&&!document.body.classList.contains('welcome19')&&!confirm('Replace this guest session? Save a backup first.'))return
  busy22=true
  const lock=b=>modal.querySelectorAll('button,input').forEach(el=>el.disabled=b)
@@ -88,35 +72,35 @@ function login22(view='login'){
  form.onsubmit=e=>{e.preventDefault();submit(googleOnly)}
  if($('#google22'))$('#google22').onclick=()=>submit(true)
 }
-function dashboard22(){
- const me=vault18
- if(!me?.cloud)return
- const tile=(label,detail,action)=>'<button onclick="'+action+'">'+label+'<small>'+esc(detail)+'</small></button>'
- openBox('My dashboard',`<div class=account22><div><h3>${esc(me.display||'My account')}</h3><small>${esc(me.email)} · Cloud profile</small></div>
- <div class=tiles22>
- ${tile('Continue editing',d.name||'Untitled CV','modal.close()')}
- ${tile('My CVs',named18.length+' saved versions','versions()')}
- ${tile('Master CV',careerData20.master?.name||'Set up your master','applications21()')}
- ${tile('Applications',careerData20.jobs.length+' tracked jobs','career20()')}
- ${tile('Cover letters','Current letter and saved drafts','letters22()')}
- ${tile('Version history',snapshots18.length+' recovery points','recoveries()')}
- ${tile('Profile & privacy','Edit name, export or delete','settingsPanel22()')}
- ${tile('Import a backup','Restore from this device','backupDialog()')}
- </div><small>Changes save online. Sign out before sharing this device. To load updates from another device, sign out and back in.</small>
- ${dirty18?'<button id=retry22>Retry cloud save</button>':''}<p role=status></p><button class=primary onclick="end18()">Sign out</button></div>`)
- if($('#retry22'))$('#retry22').onclick=async()=>{const el=modal.querySelector('[role=status]');el.textContent=await flush18()?'Saved':cloudError22||'Save failed'}
-}
 function letters22(){
  openBox('Cover letters','<div class=account22><button class=primary onclick="mode=2;writing()">Edit current letter</button>'+named18.map((x,i)=>x.cv.letter?'<button onclick="'+(x.cv.package21?'reopen21('+i+')':'restoreCopy('+i+')')+'">'+esc(x.title)+'</button>':'').join('')+'<small>Letters are saved with CV versions. Opening a regular version asks before replacing the draft.</small><button onclick="dashboard22()">Back to dashboard</button></div>')
 }
 function settingsPanel22(){
  if(!vault18?.cloud)return
- openBox('Profile & privacy',`<div class=account22><label>Display name<input maxlength=80 id=name22></label><button id=update22>Save display name</button><p role=status></p>
+ openBox('Profile & privacy',`<div class=account22><div id=profilePic23></div><label>Account photo<input type=file accept="image/png,image/jpeg,image/webp" id=avatarFile23></label><small>This picture appears on the dashboard only. Your CV photo is separate.</small><button id=removePic23>Remove photo</button><label>Display name<input maxlength=80 id=name22></label><button id=update22>Save profile</button><p role=status></p>
  <button id=export22>Export my account data (JSON)</button><small>This file includes personal details, application notes and history. Keep it private.</small>
  <button onclick="secureBackup20()">Encrypted CV backup</button><button onclick="dashboard22()">Back to dashboard</button>
  <button class=danger onclick="delete22()">Delete cloud account</button></div>`)
  $('#name22').value=vault18.display
- $('#update22').onclick=async()=>{const msg=modal.querySelector('[role=status]');vault18.display=$('#name22').value.trim();lastWrite18='';save18();msg.textContent=await flush18()?'Profile saved':cloudError22||'Save failed'}
+ let pic=vault18.avatar
+ const preview=$('#profilePic23'),save=$('#update22'),file=$('#avatarFile23'),del=$('#removePic23'),msg=modal.querySelector('[role=status]')
+ const show=()=>{preview.innerHTML=pic?'<img class=avatar23 alt="Account photo" src="'+pic+'">':'';del.hidden=!pic}
+ show()
+ del.onclick=()=>{pic='';file.value='';show()}
+ file.onchange=async()=>{
+ const f=file.files[0];if(!f)return
+ save.disabled=true;del.disabled=true
+ try{
+ if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>12000000)throw Error()
+ const image=await createImageBitmap(f),canvas=document.createElement('canvas')
+ canvas.width=canvas.height=192
+ const size=Math.min(image.width,image.height)
+ canvas.getContext('2d').drawImage(image,(image.width-size)/2,(image.height-size)/2,size,size,0,0,192,192);image.close()
+ pic=canvas.toDataURL('image/jpeg',.86);show();msg.textContent='Select Save profile to apply.'
+ }catch{msg.textContent='Choose a JPG, PNG or WebP photo under 12 MB.'}
+ finally{save.disabled=false;del.disabled=false}
+ }
+ $('#update22').onclick=async()=>{const msg=modal.querySelector('[role=status]');vault18.avatar=pic;vault18.display=$('#name22').value.trim();lastWrite18='';save18();msg.textContent=await flush18()?'Profile saved':cloudError22||'Save failed'}
  $('#export22').onclick=()=>downloadFile(new Blob([JSON.stringify({email:vault18.email,display:vault18.display,...JSON.parse(bundle18())})],{type:'application/json'}),'json','account data')
 }
 function delete22(){
@@ -130,33 +114,37 @@ function delete22(){
  try{
  const {error}=await client22.rpc('folio_delete_self')
  if(error)throw error
+ await clearPending23(vault18)
+ await Promise.allSettled(pending23.map(x=>record18('erase',x.revision,x.slot)))
  channel18?.postMessage(vault18.id);resetTab18()
  }catch{ending18=false;msg.textContent='Deletion unconfirmed. Sign in again and retry.'}
  }
 }
-window.addEventListener('online',()=>{if(vault18?.cloud&&dirty18)flush18()})
 async function start22(){
- if(!enabled22)return
+ if(!enabled22){document.querySelector(".login23").hidden=true;return}
  const params=new URLSearchParams(location.search),code=params.get('code')
  if(!code&&!params.has('error'))return
  window.history.replaceState(null,'',location.pathname)
  try{
+ loginStage23='auth'
  if(!code)throw Error()
+ openBox('Connecting to Folio','<p>Opening your private workspace…</p>')
+ modal.querySelector('button').disabled=true;modal.oncancel=e=>e.preventDefault()
  const {error}=await connect22(true).auth.exchangeCodeForSession(code)
  if(error)throw error
  if(params.get('recover')==='1')login22('reset')
  else await openCloud22()
- }catch{if(ending18||vault18)return;login22();const alert=$('#auth22 [role=status]');if(alert)alert.textContent=settings22.email===false?'Google sign-in could not finish. Try again in this tab or close to continue as a guest.':'If your email is confirmed, sign in below. For a password reset, request a new link and open it in the original tab.'}
-}
-// Check for remote edits on return without replacing a form mid-keystroke.
-window.addEventListener('focus',async()=>{
- const profile=vault18
- if(!profile?.cloud||ending18||writing18||dirty18)return
- const rev=profile.revision
- const {data,error}=await client22.from('folio_workspaces').select('revision').eq('owner_id',profile.id).maybeSingle()
- if(error||vault18!==profile||ending18||writing18||dirty18||profile.revision!==rev)return
- if((data?.revision??null)!==(rev??null)){
- cloudError22='Your cloud workspace changed. Sign out and back in to load it. Export any local edits first.'
- status18('Refresh needed',true)
+  }catch{if(ending18||vault18)return;login22();
+ if(loginStage23!=='auth'){
+ const msg=$('#auth22 [role=status]')
+ msg.textContent=loginStage23==='data'?'Signed in, but saved data could not be read. Export a copy before making changes.':'Signed in, but the cloud workspace could not be opened. Check your connection and retry.'
+ const retry=document.createElement('button');retry.type='button';retry.textContent='Retry workspace';retry.onclick=async()=>{retry.disabled=true;try{await openCloud22()}catch{retry.disabled=false}}
+ msg.after(retry)
+ if(loginStage23==='data'){
+ const raw=document.createElement('button');raw.type='button';raw.textContent='Export saved data';raw.onclick=async()=>{try{const {data:{user}}=await client22.auth.getUser();const row=await fetchRow23(user);const {recovery23,...clean}=row.payload;downloadFile(new Blob([JSON.stringify(clean)],{type:'application/json'}),'json','workspace')}catch{msg.textContent='Export unavailable. Try again online.'}}
+ retry.after(raw)
  }
-})
+ return
+ }
+ const alert=$('#auth22 [role=status]');if(alert)alert.textContent=settings22.email===false?'Google sign-in could not finish. Try again in this tab or close to continue as a guest.':'If your email is confirmed, sign in below. For a password reset, request a new link and open it in the original tab.'}finally{modal.oncancel=null}
+}

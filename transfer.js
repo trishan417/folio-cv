@@ -113,13 +113,15 @@ function addMapping(){
  if(s){headingChoices.set(s,'customText');mapping();$('#map details').open=true}
 }
 function backupPackage(){return {format:'FolioCV',version:12,draft:d,versions:copies()}}
-function mergeCopies(old,backup){
+function mergeCopies(old,backup,extras){
  const merged=old.slice()
  for(const item of backup){
  let title=item.title,n=1
- if(old.some(x=>x.title===title&&JSON.stringify(x.cv)===JSON.stringify(item.cv)))continue
+ if(merged.some(x=>(x.title===title||x.title.startsWith(title+' ('))&&same23(x.cv,item.cv)))continue
+ const linked=extras?.jobs.filter(j=>item.cv.package21?j.packageId===item.cv.package21.id:j.version===item.title)||[]
  if(item.cv.package21&&merged.some(x=>x.cv.package21?.id===item.cv.package21.id))item.cv.package21.id=crypto.randomUUID()
  while(merged.some(x=>x.title===title))title=item.title+' ('+(++n)+')'
+ for(const j of linked){j.version=title;if(item.cv.package21)j.packageId=item.cv.package21.id}
  merged.push({...item,title})
  }
  return merged
@@ -142,11 +144,11 @@ async function loadBackup(input){
  if(extras){
  if(extras.master){
  if(!careerData20.master)careerData20.master=extras.master
- else if(JSON.stringify(extras.master)!==JSON.stringify(careerData20.master))saved.push({title:'Imported Master CV',date:new Date().toLocaleDateString(),cv:extras.master})
+ else if(!same23(extras.master,careerData20.master))saved.push({title:'Imported Master CV',date:new Date().toLocaleDateString(),cv:extras.master})
  }
- mergeCareer20(extras)
  }
- named18=mergeCopies(copies(),saved)
+ named18=mergeCopies(copies(),saved,extras)
+ if(extras)mergeCareer20(extras)
  d=next;job=d.job||'';modal.close();panel(0);render()
  }
  }catch{status.textContent='Check the backup passphrase and file (up to 64 MB). Nothing has changed.'}

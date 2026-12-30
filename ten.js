@@ -76,7 +76,7 @@ function backupDialog(){
  openBox('Backup & restore',`<p>Save this draft and all named versions, including photos, signatures, job descriptions, letters and hidden entries.</p>
  <button class=primary onclick="secureBackup20()">Create encrypted backup</button>
  <details><summary>Unencrypted backup</summary><button onclick="saveBackup()">Download unencrypted CV backup (.json)</button>
- <p>The file contains personal information and is unencrypted. Keep it private. Career tracker and favourites are only included in encrypted backups.</p></details><p>Encrypted backups include the Master CV, application tracker and favourites. Recovery history stays in this browser.</p><label>Backup passphrase for encrypted files<input type=password autocomplete=off id=restoreKey20></label>
+ <p>The file contains personal information and is unencrypted. Keep it private. Career tracker and favourites are only included in encrypted backups.</p></details><p>Encrypted backups include the Master CV, application tracker and favourites. Recovery history is excluded from CV backups. Signed-in accounts sync history to the cloud. The recycle bin is included in encrypted backups.</p><label>Backup passphrase for encrypted files<input type=password autocomplete=off id=restoreKey20></label>
  <label>Restore a Folio backup<input id=backupFile20 type=file accept=".json,application/json" onchange="loadBackup(this)"></label>
  <button onclick="loadBackup(document.querySelector(' #backupFile20'))">Check file again</button><p id=backupStatus role=status></p><button id=restoreBtn disabled>Restore draft</button>`)
 }
@@ -84,7 +84,7 @@ function saveBackup(){downloadFile(new Blob([JSON.stringify(backupPackage())],{t
 function cleanBackup(data){
  if(data?.format!=='FolioCV'||![10,11,12].includes(data.version)||!data.draft)throw Error()
  const v=data.draft,clean={}
- const text=(s)=>{if(typeof s!=='string'||s.length>150000)throw Error();return s}
+ const text=(s)=>{if(typeof s!=='string'||s.length>64000000)throw Error();return s}
  const examKeys=('olSchool olYear olIndex olResults alSchool alYear alIndex alStream subject1 subject2 subject3 grade1 grade2 grade3 '+extraExamKeys.join(' ')).split(' ')
  const select=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(o,k)).map(k=>[k,text(o[k])]))
  Object.assign(clean,select(v,['name','role','email','phone','location','link','linkedin','github','summary','skills','projects','certs','languages','customText','customTitle','letter','employer','why','target','job','summaryDraft',...examKeys,...professional.map(x=>x[0])]))

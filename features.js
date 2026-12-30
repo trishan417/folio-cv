@@ -120,7 +120,7 @@ function matchTerms(){
  if(job.trim())$('#matches').insertAdjacentHTML('afterbegin',contextMatch(job))
 }
 const modal=$('#dlg')
-function openBox(title,html){modal.innerHTML='<div class=row><h2>'+title+'</h2><button class="push plain" onclick="modal.close()">Close</button></div>'+html;if(!modal.open)modal.showModal()}
+function openBox(title,html){modal.oncancel=null;modal.innerHTML='<div class=row><h2>'+title+'</h2><button class="push plain" onclick="modal.close()">Close</button></div>'+html;if(!modal.open)modal.showModal()}
 function showText(){openBox('Reading order','<p>Plain-text version of your content. Check names, dates and section order.</p><pre>'+esc(plain())+'</pre>')}
 function docx(rows,numbered=false){
  const links=[]

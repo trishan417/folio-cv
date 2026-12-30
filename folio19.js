@@ -25,22 +25,25 @@ function home19(){
  if(location.hash==='#receive'){enter19();return}
  $('#home19').innerHTML=`<div class=hero19><div class=copy19>
  <div class=kicker19><i></i> Free CV builder</div>
- <h1>Build a CV that<br>fits <em>the job.</em></h1>
- <p>Start with your experience, match it to a vacancy and download a polished A4 CV. Guest drafts stay in this browser.</p>
- <div class=start19><button class=primary onclick="guide19(0)">Build my CV <span>→</span></button><button onclick="enter19();startImport()">Import a CV</button></div>
- <div class=quick19>${enabled22?'<button onclick="login22()">Sign in or register</button>':''}<button onclick="enter19()">Open blank editor</button><button onclick="pin18(false)">Unlock saved CV</button></div>
- </div><div class=stage19><div class=paper19 aria-hidden=true inert><article></article></div>
- <div class=switch19><button aria-label="Previous design" onclick="example19(-1)">←</button><b id=style19></b><button aria-label="Next design" onclick="example19(1)">→</button></div>
- </div></div><div class=perks19><div>${icon(12)}<b>39 CV designs</b><span>Choose an ATS layout or a visual style.</span></div><div>${icon(4)}<b>Writing help</b><span>Refine your wording with your own facts.</span></div><div>${icon(9)}<b>PDF, Word and text</b><span>Check the reading order before applying.</span></div></div>`
+ <h1>Build a CV that<br><em>feels like you.<svg viewBox="0 0 350 22" aria-hidden="true"><path d="M4 18Q154 -6 343 10" fill="none" stroke="#f58065" stroke-width="6" stroke-linecap="round"/></svg></em></h1>
+ <p>Choose a design, tailor your experience to the job and download a polished A4 CV.</p>
+ <div class=start19><button class=primary onclick="guide19(0)">Build my CV <span>→</span></button><button onclick="enter19();startImport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import a CV</button></div>
+ <div class=quick19><button onclick="enter19()">Open blank editor</button><button onclick="pin18(false)">Unlock saved CV</button></div>
+ </div><div class=stage19>
+ <svg class=swirl23 viewBox="0 0 540 560" aria-hidden="true"><g fill="none" stroke="#afe8d1" opacity=".38">${Array.from({length:10},(_,i)=>'<ellipse cx="239" cy="273" rx="'+(220+8*i)+'" ry="'+(258+8*i)+'" transform="rotate(45 239 273)"/>').join('')}</g><path fill="#ff9171" d="M448 16Q449 67 495 70Q450 72 448 122Q445 73 402 70Q446 67 448 16"/><path fill="#ffe6a3" d="M494 96Q495 117 515 119Q496 121 494 142Q492 121 473 119Q493 118 494 96"/></svg>
+ <div class=paper19 aria-hidden=true inert><article></article></div>
+ <button class=badge23 onclick="useTheme23(exIndex19)"><span>＋</span> Use this design</button>
+ <div class=switch19><button aria-label="Previous design" onclick="example19(-1)">←</button><button id=style19 onclick="gallery23()" aria-label="Browse all designs"></button><button aria-label="Next design" onclick="example19(1)">→</button></div>
+ </div></div><div class=links23><button onclick="gallery23()">Browse all designs</button><button onclick="how23()">How it works</button></div><div class=perks19><div>${icon(12)}<b>39 CV designs</b><span>Explore classic, creative and ATS layouts.</span></div><div>${icon(4)}<b>Writing help</b><span>Turn your experience into clear bullet points.</span></div><div>${icon(9)}<b>PDF, Word and text</b><span>Preview your pages before exporting.</span></div></div>`
  $('#home19').insertAdjacentHTML('beforeend',footer20())
  example19(0)
 }
 let exIndex19=0
 function example19(delta){
- const styles=['Editorial','Modern','Executive','ATS','Studio']
+ const styles=themes23()
  exIndex19=(exIndex19+delta+styles.length)%styles.length
  const t=styles[exIndex19]
- $('#style19').textContent=t+' · Sample'
+ $('#style19').textContent=t+'  ·  '+(exIndex19+1)+' / '+styles.length
  paint($('.paper19 article'),{...sample,skills:sample.skills+', Accessibility',projects:'Created a mobile booking prototype and tested it with five participants.'},t)
 }
 function enter19(){
