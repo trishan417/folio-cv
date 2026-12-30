@@ -76,7 +76,7 @@ function backupDialog(){
  openBox('Backup & restore',`<p>Save this draft and all named versions, including photos, signatures, job descriptions, letters and hidden entries.</p>
  <button class=primary onclick="secureBackup20()">Create encrypted backup</button>
  <details><summary>Unencrypted backup</summary><button onclick="saveBackup()">Download unencrypted CV backup (.json)</button>
- <p>The file contains personal information and is unencrypted. Keep it private. Career tracker and favourites are only included in encrypted backups.</p></details><p>Encrypted backups include the application tracker and favourites. Recovery history stays in this browser.</p><label>Backup passphrase for encrypted files<input type=password autocomplete=off id=restoreKey20></label>
+ <p>The file contains personal information and is unencrypted. Keep it private. Career tracker and favourites are only included in encrypted backups.</p></details><p>Encrypted backups include the Master CV, application tracker and favourites. Recovery history stays in this browser.</p><label>Backup passphrase for encrypted files<input type=password autocomplete=off id=restoreKey20></label>
  <label>Restore a Folio backup<input id=backupFile20 type=file accept=".json,application/json" onchange="loadBackup(this)"></label>
  <button onclick="loadBackup(document.querySelector(' #backupFile20'))">Check file again</button><p id=backupStatus role=status></p><button id=restoreBtn disabled>Restore draft</button>`)
 }
@@ -124,6 +124,7 @@ function cleanBackup(data){
  clean.headings={}
  for(let i=0;i<sectionCount(clean);i++)if(v.headings?.[i])clean.headings[i]=text(v.headings[i])
  cleanExtras20(v,clean)
+ if(v.package21)clean.package21=validatePackage21(v.package21)
  return clean
 }
 const spellings={managment:'management',mangement:'management',sucessfully:'successfully',succesfully:'successfully',experiance:'experience',expereince:'experience',responsibile:'responsible',responcible:'responsible',responsiblities:'responsibilities',develope:'develop',developement:'development',recieved:'received',recieve:'receive',acheived:'achieved',achievments:'achievements',maintainance:'maintenance',communciation:'communication',proffesional:'professional',profesional:'professional',knowlege:'knowledge',efficent:'efficient',efficency:'efficiency',organisaton:'organisation',assitant:'assistant',assistand:'assistant',seperate:'separate',teh:'the',implemeted:'implemented',buisness:'business',oppertunity:'opportunity',analysys:'analysis',softwear:'software',sucess:'success',improvment:'improvement',collabrated:'collaborated'}

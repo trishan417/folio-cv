@@ -116,7 +116,7 @@ function pin18(create){
  catch{msg.textContent='Unable to unlock. Check your PIN or passphrase.';$('#secret18').value='';return}
  if(!modal.open||!form.isConnected||ending18)return
  const data=JSON.parse(new TextDecoder().decode(decoded))
- if((JSON.stringify(d)!==JSON.stringify({...fresh18(),job:''})||named18.length||careerData20.jobs.length||careerData20.favs.length)&&!confirm('Replace your guest draft, versions and history? Download a backup first if needed.'))return
+ if((JSON.stringify(d)!==JSON.stringify({...fresh18(),job:''})||named18.length||careerData20.master||careerData20.jobs.length||careerData20.favs.length)&&!confirm('Replace your guest draft, versions and history? Download a backup first if needed.'))return
  replace18(data.draft,data.versions,data.history,data.extras)
  lastWrite18=bundle18()
  }

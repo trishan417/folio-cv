@@ -118,6 +118,7 @@ function mergeCopies(old,backup){
  for(const item of backup){
  let title=item.title,n=1
  if(old.some(x=>x.title===title&&JSON.stringify(x.cv)===JSON.stringify(item.cv)))continue
+ if(item.cv.package21&&merged.some(x=>x.cv.package21?.id===item.cv.package21.id))item.cv.package21.id=crypto.randomUUID()
  while(merged.some(x=>x.title===title))title=item.title+' ('+(++n)+')'
  merged.push({...item,title})
  }
@@ -136,9 +137,15 @@ async function loadBackup(input){
  return {title:x.title,date:x.date,cv:cleanBackup({format:'FolioCV',version:12,draft:x.cv})}
  })
  if(input.files[0]!==f)return
- status.textContent=(next.name||'Untitled')+' · '+next.theme+' · '+saved.length+' saved versions. '+(extras?'Tracker entries and favourites will merge. ':'')+'Restore replaces the current draft. Existing named versions are kept. Conflicting names get a suffix.'
+ status.textContent=(next.name||'Untitled')+' · '+next.theme+' · '+saved.length+' saved versions. '+(extras?'Tracker entries and favourites will merge. A different incoming master is kept as a named version if you already have one. ':'')+'Restore replaces the current draft. Existing named versions are kept. Conflicting names get a suffix.'
  btn.disabled=false;btn.onclick=()=>{
- if(extras)mergeCareer20(extras)
+ if(extras){
+ if(extras.master){
+ if(!careerData20.master)careerData20.master=extras.master
+ else if(JSON.stringify(extras.master)!==JSON.stringify(careerData20.master))saved.push({title:'Imported Master CV',date:new Date().toLocaleDateString(),cv:extras.master})
+ }
+ mergeCareer20(extras)
+ }
  named18=mergeCopies(copies(),saved)
  d=next;job=d.job||'';modal.close();panel(0);render()
  }

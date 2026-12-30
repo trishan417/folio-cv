@@ -6,6 +6,7 @@ function validateCareer20(source){
  const out={jobs:[],favs:[]}
  if(!source)return out
  if(!Array.isArray(source.jobs)||!Array.isArray(source.favs))throw Error()
+ if(source.master)out.master=cleanBackup({format:"FolioCV",version:12,draft:source.master})
  out.favs=[...new Set(source.favs.filter(x=>themes.includes(x)))]
  out.jobs=source.jobs.map(x=>{
  const row={}
@@ -13,6 +14,7 @@ function validateCareer20(source){
  if(typeof x[k]!=='string'||x[k].length>4000)throw Error()
  row[k]=x[k]
  }
+ if(validId21(x.packageId))row.packageId=x.packageId
  if(!stages20.includes(row.stage))throw Error()
  return row
  })
@@ -20,20 +22,20 @@ function validateCareer20(source){
 }
 function mergeCareer20(extra){
  careerData20.favs=[...new Set([...careerData20.favs,...extra.favs])]
- const key=row=>JSON.stringify(jobKeys20.map(k=>row[k]))
+ const key=row=>row.packageId||JSON.stringify(jobKeys20.map(k=>row[k]))
  const known=new Set(careerData20.jobs.map(key))
  for(const row of extra.jobs)if(!known.has(key(row))){known.add(key(row));careerData20.jobs.push(row)}
 }
 function career20(){
  const rows=careerData20.jobs
- openBox('Career tools',`<div class=flow20><div class=pair20><button onclick="interview20()">Interview practice</button><button onclick="linkedin20()">LinkedIn writer</button></div><button onclick="email19()">Application email</button><h3>Job applications · ${rows.length}</h3>
+ openBox('Career tools',`<div class=flow20><button class=primary onclick="applications21()">Master CV &amp; application packages</button><div class=pair20><button onclick="interview20()">Interview practice</button><button onclick="linkedin20()">LinkedIn writer</button></div><button onclick="email19()">Application email</button><h3>Job applications · ${rows.length}</h3>
  <small>${vault18?'Saved in this profile.':'Guest records expire with this session. Create an encrypted backup to keep them.'} These details stay off your CV.</small>
  <div class=pair20><select aria-label="Filter applications" onchange="filter20(this.value)"><option value="">All stages</option>${options17(stages20)}</select><button class=primary onclick="job20()">+ Add application</button></div>
  <div id=log20></div></div>`)
  filter20('')
 }
 function filter20(stage){
- $('#log20').innerHTML=careerData20.jobs.map((x,i)=>({x,i})).filter(({x})=>!stage||x.stage===stage).sort((a,b)=>(a.x.date||'9999').localeCompare(b.x.date||'9999')).map(({x,i})=>`<div class=card20><div class=row><b>${esc(x.role)}</b><button class=push onclick="job20(${i})">Edit</button></div><p>${esc(x.company)} · ${esc(x.stage)}${x.date?' · Next action '+esc(x.date):''}</p><small>${esc([x.version,x.notes].filter(Boolean).join(' · '))}</small></div>`).join('')||'<p>No applications here yet.</p>'
+ $('#log20').innerHTML=careerData20.jobs.map((x,i)=>({x,i})).filter(({x})=>!stage||x.stage===stage).sort((a,b)=>(a.x.date||'9999').localeCompare(b.x.date||'9999')).map(({x,i})=>`<div class=card20><div class=row><b>${esc(x.role)}</b><button class=push onclick="job20(${i})">Edit</button></div><p>${esc(x.company)} · ${esc(x.stage)}${x.date?' · Next action '+esc(x.date):''}</p><small>${esc([x.version,x.notes].filter(Boolean).join(' · '))}</small>${packageLink21(x)}</div>`).join('')||'<p>No applications here yet.</p>'
 }
 function job20(i=-1){
  const x=careerData20.jobs[i]||{role:d.target||d.role,company:d.employer||''}
@@ -45,6 +47,7 @@ function job20(i=-1){
  $('#job20').onsubmit=e=>{
  e.preventDefault()
  const row=Object.fromEntries(new FormData(e.target))
+ if(x.packageId&&row.version===x.version)row.packageId=x.packageId
  if(i<0)careerData20.jobs.push(row);else careerData20.jobs[i]=row
  save18();career20()
  }
@@ -331,7 +334,7 @@ function compare20(){
 }
 let install20,ready20=false
 function footer20(){
- return '<footer class=links20><b>Folio 20</b><button onclick="help20()">Install &amp; offline</button>'+['FAQ','Privacy','About'].map(x=>'<a href="'+x.toLowerCase()+'.html" target="_blank" rel="noopener">'+x+'</a>').join('')+'</footer>'
+ return '<footer class=links20><b>Folio 21</b><button onclick="help20()">Install &amp; offline</button>'+['FAQ','Privacy','About'].map(x=>'<a href="'+x.toLowerCase()+'.html" target="_blank" rel="noopener">'+x+'</a>').join('')+'</footer>'
 }
 function help20(){
  openBox('Help & installation','<div class=flow20><p id=offline20>'+(ready20?'Offline files are ready in this browser.':'Offline readiness has not been confirmed. Open Folio online first and allow browser storage.')+'</p><p>In Chrome or Edge, use the browser menu to install Folio. In Safari on iPhone, use Share and Add to Home Screen. Availability depends on your browser.</p><p>Installed copies use Guest mode too. Save a protected profile or backup before you close the app. Some writing features need a browser model.</p>'+(install20?'<button class=primary id=install20>Install Folio</button>':'')+footer20().replace('<button onclick="help20()">Install &amp; offline</button>','')+'</div>')
