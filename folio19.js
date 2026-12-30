@@ -32,6 +32,7 @@ function home19(){
  </div><div class=stage19><div class=paper19 aria-hidden=true inert><article></article></div>
  <div class=switch19><button aria-label="Previous design" onclick="example19(-1)">←</button><b id=style19></b><button aria-label="Next design" onclick="example19(1)">→</button></div>
  </div></div><div class=perks19><div>${icon(12)}<b>39 CV designs</b><span>Choose an ATS layout or a visual style.</span></div><div>${icon(4)}<b>Writing help</b><span>Refine your wording with your own facts.</span></div><div>${icon(9)}<b>PDF, Word and text</b><span>Check the reading order before applying.</span></div></div>`
+ $('#home19').insertAdjacentHTML('beforeend',footer20())
  example19(0)
 }
 let exIndex19=0

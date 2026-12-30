@@ -1,0 +1,1 @@
+{"id":"./","name":"Folio CV Builder","short_name":"Folio","description":"Build, review and export a CV on your device.","lang":"en","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#096653","icons":[{"src":"./folio192.png","sizes":"192x192","type":"image/png"},{"src":"./folio512.png","sizes":"512x512","type":"image/png"}]}

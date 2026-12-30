@@ -30,7 +30,7 @@ async function derive18(pin,salt){
  const material=await crypto.subtle.importKey('raw',encoder18.encode(pin),'PBKDF2',false,['deriveKey'])
  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
 }
-function bundle18(){return JSON.stringify({draft:d,versions:named18,history:snapshots18})}
+function bundle18(){return JSON.stringify({draft:d,versions:named18,history:snapshots18,extras:careerData20})}
 async function seal18(profile,json){
  const iv=random18(12),revision=crypto.randomUUID()
  const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv},profile.key,encoder18.encode(json))
@@ -78,7 +78,7 @@ function privacyMenu(){
  const guest=!vault18
  openBox('Privacy & sessions','<div class=private18><div class=intro18><b>'+(guest?'Guest mode · temporary':'Private profile · unlocked')+'</b><p>'+(guest?'Your CV, versions and recovery stay in this tab. Closing, refreshing or 15 minutes of inactivity clears them. Download a copy before leaving.':'Your CV, versions and recovery are encrypted on this browser. Lock before someone else uses this device. The editor locks after 15 minutes of inactivity.')+'</p></div>'+
  (guest?'<button class=primary onclick="pin18(false)">Continue previous CV</button><label class=choice18><input type=checkbox onchange="if(this.checked)pin18(true)"> Remember my CV on this browser</label><small>Use a separate profile ID for each person. Keep Guest mode on shared computers.</small>':'')+
- '<button onclick="end18()">'+(guest?'End guest session':'Lock and return to Guest mode')+'</button>'+
+ (guest?'':'<button onclick="changePin20()">Change PIN or passphrase</button>')+'<button onclick="end18()">'+(guest?'End guest session':'Lock and return to Guest mode')+'</button>'+
  (legacy18()?'<div class=legacy18>Older Folio data on this browser is unencrypted. It stays hidden at startup. On a shared computer, remove it after saving your own backup.'+(guest?'<button onclick="older18()">Recover my older draft</button>':'')+'<button onclick="oldMenu18()">Clear older unencrypted data</button></div>':'')+
  (guest?'':'<button class="plain danger" onclick="eraseMenu18()">Delete this profile</button>')+'<small>Folio does not upload drafts. Downloads, browser autofill, clipboard contents and copies you share are separate.</small></div>')
 }
@@ -116,8 +116,8 @@ function pin18(create){
  catch{msg.textContent='Unable to unlock. Check your PIN or passphrase.';$('#secret18').value='';return}
  if(!modal.open||!form.isConnected||ending18)return
  const data=JSON.parse(new TextDecoder().decode(decoded))
- if((JSON.stringify(d)!==JSON.stringify({...fresh18(),job:''})||named18.length)&&!confirm('Replace your guest draft, versions and history? Download a backup first if needed.'))return
- replace18(data.draft,data.versions,data.history)
+ if((JSON.stringify(d)!==JSON.stringify({...fresh18(),job:''})||named18.length||careerData20.jobs.length||careerData20.favs.length)&&!confirm('Replace your guest draft, versions and history? Download a backup first if needed.'))return
+ replace18(data.draft,data.versions,data.history,data.extras)
  lastWrite18=bundle18()
  }
  vault18=profile;enter19();modal.close();form.remove();status18('Saved');if(create&&legacy18())oldMenu18()
@@ -126,7 +126,8 @@ function pin18(create){
  }
  $('#alias19').focus()
 }
-function replace18(draft,versions,history){
+function replace18(draft,versions,history,extras){
+ careerData20=validateCareer20(extras)
  d=draft;job=d.job||'';named18=versions;snapshots18=history
  previous='';past=[];future=[];editKey=null;mode=0;writerJob=0
  panel(0);render()

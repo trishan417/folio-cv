@@ -127,17 +127,20 @@ async function loadBackup(input){
  const f=input.files[0],btn=$('#restoreBtn'),status=$('#backupStatus')
  btn.disabled=true;btn.onclick=null;if(!f)return
  try{
- if(f.size>16000000)throw Error()
- const data=JSON.parse(await f.text()),next=cleanBackup(data)
+ if(f.size>64000000)throw Error()
+ const packet=JSON.parse(await f.text()),locked=packet.format==='FolioEncrypted'
+ const data=locked?await unseal20(packet,$('#restoreKey20').value):packet,next=cleanBackup(data)
+ const extras=locked?validateCareer20(data.extras):null
  const saved=(data.versions||[]).map(x=>{
  if(typeof x.title!=='string'||typeof x.date!=='string'||!x.title.trim())throw Error()
  return {title:x.title,date:x.date,cv:cleanBackup({format:'FolioCV',version:12,draft:x.cv})}
  })
  if(input.files[0]!==f)return
- status.textContent=(next.name||'Untitled')+' · '+next.theme+' · '+saved.length+' saved versions. Restore replaces the current draft. Existing named versions are kept. Conflicting names get a suffix.'
+ status.textContent=(next.name||'Untitled')+' · '+next.theme+' · '+saved.length+' saved versions. '+(extras?'Tracker entries and favourites will merge. ':'')+'Restore replaces the current draft. Existing named versions are kept. Conflicting names get a suffix.'
  btn.disabled=false;btn.onclick=()=>{
+ if(extras)mergeCareer20(extras)
  named18=mergeCopies(copies(),saved)
  d=next;job=d.job||'';modal.close();panel(0);render()
  }
- }catch{status.textContent='Choose a valid Folio backup below 16 MB. Nothing has changed.'}
+ }catch{status.textContent='Check the backup passphrase and file (up to 64 MB). Nothing has changed.'}
 }

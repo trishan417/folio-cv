@@ -12,7 +12,7 @@ function removeMore(i){
  const id=sectionNames.length+i
  d.more.splice(i,1)
  for(const k of ['breaks','hiddenSections','order'])if(d[k])d[k]=d[k].filter(x=>x!==id).map(x=>x>id?x-1:x)
- for(const k of ['gaps','headings'])if(d[k])d[k]=Object.fromEntries(Object.entries(d[k]).filter(([x])=>+x!==id).map(([x,v])=>[+x>id?x-1:x,v]))
+ for(const k of ['gaps','headings','typography20'])if(d[k])d[k]=Object.fromEntries(Object.entries(d[k]).filter(([x])=>+x!==id).map(([x,v])=>[+x>id?x-1:x,v]))
  $('#moreBlocks').outerHTML=extraEditor();render()
 }
 function touchMove(e){

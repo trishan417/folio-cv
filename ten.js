@@ -74,10 +74,11 @@ function expandView(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&document.body.classList.contains('expanded'))expandView()})
 function backupDialog(){
  openBox('Backup & restore',`<p>Save this draft and all named versions, including photos, signatures, job descriptions, letters and hidden entries.</p>
- <button class=primary onclick="saveBackup()">Download full backup (.json)</button>
- <p>The file contains personal information and is unencrypted. Keep it private.</p>
- <label>Restore a Folio backup<input type=file accept=".json,application/json" onchange="loadBackup(this)"></label>
- <p id=backupStatus role=status></p><button id=restoreBtn disabled>Restore draft</button>`)
+ <button class=primary onclick="secureBackup20()">Create encrypted backup</button>
+ <details><summary>Unencrypted backup</summary><button onclick="saveBackup()">Download unencrypted CV backup (.json)</button>
+ <p>The file contains personal information and is unencrypted. Keep it private. Career tracker and favourites are only included in encrypted backups.</p></details><p>Encrypted backups include the application tracker and favourites. Recovery history stays in this browser.</p><label>Backup passphrase for encrypted files<input type=password autocomplete=off id=restoreKey20></label>
+ <label>Restore a Folio backup<input id=backupFile20 type=file accept=".json,application/json" onchange="loadBackup(this)"></label>
+ <button onclick="loadBackup(document.querySelector(' #backupFile20'))">Check file again</button><p id=backupStatus role=status></p><button id=restoreBtn disabled>Restore draft</button>`)
 }
 function saveBackup(){downloadFile(new Blob([JSON.stringify(backupPackage())],{type:'application/json'}),'json','CV backup')}
 function cleanBackup(data){
@@ -122,6 +123,7 @@ function cleanBackup(data){
  for(let i=0;i<sectionCount(clean);i++)if(Number.isInteger(v.gaps?.[i])&&v.gaps[i]>=0&&v.gaps[i]<=64)clean.gaps[i]=v.gaps[i]
  clean.headings={}
  for(let i=0;i<sectionCount(clean);i++)if(v.headings?.[i])clean.headings[i]=text(v.headings[i])
+ cleanExtras20(v,clean)
  return clean
 }
 const spellings={managment:'management',mangement:'management',sucessfully:'successfully',succesfully:'successfully',experiance:'experience',expereince:'experience',responsibile:'responsible',responcible:'responsible',responsiblities:'responsibilities',develope:'develop',developement:'development',recieved:'received',recieve:'receive',acheived:'achieved',achievments:'achievements',maintainance:'maintenance',communciation:'communication',proffesional:'professional',profesional:'professional',knowlege:'knowledge',efficent:'efficient',efficency:'efficiency',organisaton:'organisation',assitant:'assistant',assistand:'assistant',seperate:'separate',teh:'the',implemeted:'implemented',buisness:'business',oppertunity:'opportunity',analysys:'analysis',softwear:'software',sucess:'success',improvment:'improvement',collabrated:'collaborated'}
@@ -156,6 +158,7 @@ function proofUI(){
  }
  for(const [k,label] of [['summary','Summary'],['role','Professional title'],['projects','Projects'],['skills','Skills'],['customText','Custom section'],['letter','Cover letter'],...professional.map(([k],i)=>[k,sectionNames[i+10]])])check(d,k,label)
  d.jobs.forEach((o,i)=>{check(o,'title','Job '+(i+1));check(o,'notes','Job '+(i+1))})
+ moreProof20(check)
  return `<details open id=writingCheck><summary>${icon(12)}English writing check · ${findings.length}${icon(5)}</summary><div class=tune>Checks common spelling and grammar errors locally. ${lexicon?'Extended dictionary enabled. Check suggestions for names and technical terms.':'<button onclick="enableDictionary(this)">Check with extended dictionary</button>'}
  ${findings.length?findings.slice(0,12).map((f,i)=>`<div class=fix><small>${f.label} · ${f.why}</small><div>${esc(f.value.slice(Math.max(0,f.index-24),f.index))}<del>${esc(f.before)}</del> <ins>${esc(f.after)}</ins>${esc(f.value.slice(f.index+f.before.length,f.index+f.before.length+24))}</div><button onclick="acceptFix(${i})">Apply suggestion</button></div>`).join(''):'<p>No common issues found.</p>'}</div></details>`
 }

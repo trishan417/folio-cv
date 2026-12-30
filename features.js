@@ -66,12 +66,12 @@ function paint(el,v,t){
  if(gap!=null)part.querySelector('h4').style.marginTop=gap+'px'
  }
  if(!ats)arrangeContacts(el)
- tuneTemplate(el,v,t);balanceColumns(el,v,t)
+ tuneTemplate(el,v,t);style20(el,v,t);balanceColumns(el,v,t)
 }
 function design(){
  $('#form').innerHTML='<div class=row><b>CV templates</b><label class="row push"><input type=checkbox '+(d.compact?'checked':'')+' onchange="d.compact=this.checked;render()">Compact spacing</label></div><p>Choose ATS for application portals. It uses plain text, standard headings and a single column.</p><div class=gallery></div>'
  const grid=$('.gallery')
- grid.insertAdjacentHTML('beforebegin',headerTools19()+compareTools()+designTools())
+ grid.insertAdjacentHTML('beforebegin',design20()+headerTools19()+compareTools()+designTools())
  for(const t of themes){
  const button=document.createElement('button');button.className='tile'+(d.theme===t?' on':'');button.onclick=()=>choose(t)
  button.innerHTML='<div class=mini aria-hidden=true><article></article></div>'+(t==='ATS'?'ATS friendly':t)+(t===d.theme?icon(11):'')
@@ -106,7 +106,7 @@ function review(){
  [/\d/.test(jobs.map(x=>x.notes).join(' ')+(d.projects||'')),'Numbers found in achievements or projects','Include measurable results when you have evidence.'],
  [d.email!=='amaya@example.com'&&!plain().includes('Forma Studio')&&!plain().includes('Westbridge College'),'No known sample contacts or employers found','Replace the sample CV details before applying.']]
  $('#form').innerHTML='<h2>Application review</h2><p>These checks run in your browser. They cannot predict a hiring decision or confirm how a particular system reads your file.</p><div class=row>'+(d.theme==='ATS'?'':'<button class=primary onclick="choose(\'ATS\')">Use ATS layout</button>')+'<button onclick="showText()">View plain text</button></div><div class=checks>'+checks.filter((_,i)=>![3,4,5,6].includes(i)||!d.hiddenSections?.includes(({3:1,4:2,5:4,6:1})[i])).map(([ok,a,b])=>'<div class="check '+(ok?'ok':'warn')+'">'+(ok?icon(11):'<b>•</b>')+'<span>'+esc(ok?a:b)+'</span></div>').join('')+'</div><p>Check selected English skill phrases and aliases against visible CV examples, then compare up to 40 literal terms. Only add skills you actually have. These rules can miss context.</p><div id=matches></div>'
- $('#form').insertAdjacentHTML('afterbegin',matchUI19()+completion()+layoutReport()+qualityReport()+proofUI())
+ $('#form').insertAdjacentHTML('afterbegin','<button class=wide onclick="proof20()">Proofread the full CV</button>'+matchUI19()+completion()+layoutReport()+qualityReport()+proofUI())
  matchTerms()
 }
 function matchTerms(){
